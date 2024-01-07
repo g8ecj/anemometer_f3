@@ -1,0 +1,7 @@
+/build/
+/.dep/
+/.cproject.old
+/.cproject.new
+/.settings/*
+/.settings/
+/mx.scratch
