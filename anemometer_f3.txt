@@ -1,0 +1,98 @@
+Configuration	anemometer_f3
+STM32CubeMX 	6.6.1
+Date	01/07/2024
+MCU	STM32F303RETx
+
+
+
+PERIPHERALS	MODES	FUNCTIONS	PINS
+ADC1	IN1 Single-ended	ADC1_IN1	PA0
+ADC2	IN5 Single-ended	ADC2_IN5	PC4
+ADC3	IN5 Single-ended	ADC3_IN5	PB13
+ADC4	IN5 Single-ended	ADC4_IN5	PB15
+DAC1	OUT2 Configuration	DAC1_OUT2	PA5
+SPI1	Transmit Only Master	SPI1_MOSI	PA7
+SPI1	Transmit Only Master	SPI1_SCK	PB3
+SYS	SysTick	SYS_VS_Systick	VP_SYS_VS_Systick
+TIM1	Internal Clock	TIM1_VS_ClockSourceINT	VP_TIM1_VS_ClockSourceINT
+TIM1	PWM Input on CH1	TIM1_CH1	PC0
+TIM2	Internal Clock	TIM2_VS_ClockSourceINT	VP_TIM2_VS_ClockSourceINT
+TIM3	Internal Clock	TIM3_VS_ClockSourceINT	VP_TIM3_VS_ClockSourceINT
+TIM3	PWM Input on CH1	TIM3_CH1	PA6
+TIM8	Internal Clock	TIM8_VS_ClockSourceINT	VP_TIM8_VS_ClockSourceINT
+TIM8	PWM Input on CH1	TIM8_CH1	PC6
+TIM15	PWM Input on CH1	TIM15_CH1	PA2
+
+
+
+Pin Nb	PINs	FUNCTIONs	LABELs
+8	PC0	TIM1_CH1	
+14	PA0	ADC1_IN1	
+16	PA2	TIM15_CH1	
+21	PA5	DAC1_OUT2	
+22	PA6	TIM3_CH1	
+23	PA7	SPI1_MOSI	
+24	PC4	ADC2_IN5	
+34	PB13	ADC3_IN5	
+36	PB15	ADC4_IN5	
+37	PC6	TIM8_CH1	
+55	PB3	SPI1_SCK	
+PERIPHERALS	MODES	FUNCTIONS	PINS
+ADC1	IN1 Single-ended	ADC1_IN1	PA0
+ADC2	IN5 Single-ended	ADC2_IN5	PC4
+ADC3	IN5 Single-ended	ADC3_IN5	PB13
+ADC4	IN5 Single-ended	ADC4_IN5	PB15
+DAC1	OUT2 Configuration	DAC1_OUT2	PA5
+SPI1	Transmit Only Master	SPI1_MOSI	PA7
+SPI1	Transmit Only Master	SPI1_SCK	PB3
+SYS	SysTick	SYS_VS_Systick	VP_SYS_VS_Systick
+TIM1	Internal Clock	TIM1_VS_ClockSourceINT	VP_TIM1_VS_ClockSourceINT
+TIM1	PWM Input on CH1	TIM1_CH1	PC0
+TIM2	Internal Clock	TIM2_VS_ClockSourceINT	VP_TIM2_VS_ClockSourceINT
+TIM3	Internal Clock	TIM3_VS_ClockSourceINT	VP_TIM3_VS_ClockSourceINT
+TIM3	PWM Input on CH1	TIM3_CH1	PA6
+TIM8	Internal Clock	TIM8_VS_ClockSourceINT	VP_TIM8_VS_ClockSourceINT
+TIM8	PWM Input on CH1	TIM8_CH1	PC6
+TIM15	PWM Input on CH1	TIM15_CH1	PA2
+
+
+
+Pin Nb	PINs	FUNCTIONs	LABELs
+8	PC0	TIM1_CH1	
+14	PA0	ADC1_IN1	
+16	PA2	TIM15_CH1	
+21	PA5	DAC1_OUT2	
+22	PA6	TIM3_CH1	
+23	PA7	SPI1_MOSI	
+24	PC4	ADC2_IN5	
+34	PB13	ADC3_IN5	
+36	PB15	ADC4_IN5	
+37	PC6	TIM8_CH1	
+55	PB3	SPI1_SCK	
+
+
+
+SOFTWARE PROJECT
+
+Project Settings : 
+Project Name : anemometer_f3
+Project Folder : /home/g8ecj/storage/src/anemometer_f3
+Toolchain / IDE : Makefile
+Firmware Package Name and Version : STM32Cube FW_F3 V1.11.4
+
+
+Code Generation Settings : 
+STM32Cube MCU packages and embedded software packs : Copy only the necessary library files
+Generate peripheral initialization as a pair of '.c/.h' files per peripheral : No
+Backup previously generated files when re-generating : No
+Delete previously generated files when not re-generated : Yes
+Set all free pins as analog (to optimize the power consumption) : No
+
+
+Toolchains Settings : 
+Compiler Optimizations : 
+
+
+
+
+
