@@ -23,7 +23,7 @@ typedef struct
 // number of entries
 // +1 = normal phase single cycle
 // -1 = inverse phaser (shifted 180 degrees) single cycle
-static BarkerLookup barkerCodes[NumBarkerCodes+1] = 
+static BarkerLookup barkerCodes[NumBarkerCodes] = 
 {
    { 2, {+1, -1} },
    { 3, {+1, +1, -1 } },
@@ -32,7 +32,6 @@ static BarkerLookup barkerCodes[NumBarkerCodes+1] =
    { 7, {+1, +1, +1, -1, -1, +1, -1} },
    { 11,{+1, +1, +1, -1, -1, -1, +1, -1, -1, +1, -1} },
    { 13,{+1, +1, +1, +1, +1, -1, -1, +1, +1, -1, +1, -1, +1} },
-   { 10,{+1, +1, +1, +1, +1, +1, +1, +1, +1, +1} }
 };
 
 
@@ -95,9 +94,7 @@ Send_TXBuffer (void)
 void
 HAL_DACEx_ConvCpltCallbackCh2(DAC_HandleTypeDef* hdac)
 {
-//   HAL_DAC_Stop_DMA(hdac, DAC_CHANNEL_2);
-   // DAC output to idle state
-//   HAL_DAC_Start(hdac, DAC_CHANNEL_2);
+   // set back to idle state
    HAL_DAC_SetValue(hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
 
    TXBusy = false;
