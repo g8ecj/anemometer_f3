@@ -36,8 +36,8 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
 
 
 #define FREQUENCY                40000       // 40KHz
-#define MAXAMPLITUDE             32000       // near max u16 value
-#define SAMPLES_PER_SECOND       800000      // 800KHz
+#define MAXAMPLITUDE             25000       // near max u16 value
+#define SAMPLES_PER_SECOND       DAC_SPS      // 800KHz
 #define SAMPLES_PER_CYCLE        SAMPLES_PER_SECOND / FREQUENCY
 
 
@@ -54,7 +54,7 @@ Init_Transmit (void)
    HAL_TIM_Base_Start(&htim6);
    HAL_DAC_Start(&hdac1, DAC_CHANNEL_2);
    // DAC output to idle state
-//   HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
+   HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
 }
 
 // given a Barker code in the range 0-NumBarkerCodes, fill a buffer and set its length
