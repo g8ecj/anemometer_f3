@@ -23,7 +23,7 @@ typedef struct
 // number of entries
 // +1 = normal phase single cycle
 // -1 = inverse phaser (shifted 180 degrees) single cycle
-static BarkerLookup barkerCodes[NumBarkerCodes] = 
+static BarkerLookup barkerCodes[NumBarkerCodes+1] = 
 {
    { 2, {+1, -1} },
    { 3, {+1, +1, -1 } },
@@ -31,7 +31,8 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
    { 5, {+1, +1, +1, -1, +1} },
    { 7, {+1, +1, +1, -1, -1, +1, -1} },
    { 11,{+1, +1, +1, -1, -1, -1, +1, -1, -1, +1, -1} },
-   { 13,{+1, +1, +1, +1, +1, -1, -1, +1, +1, -1, +1, -1, +1} }
+   { 13,{+1, +1, +1, +1, +1, -1, -1, +1, +1, -1, +1, -1, +1} },
+   { 10,{+1, +1, +1, +1, +1, +1, +1, +1, +1, +1} }
 };
 
 
@@ -54,7 +55,7 @@ Init_Transmit (void)
    HAL_TIM_Base_Start(&htim6);
    HAL_DAC_Start(&hdac1, DAC_CHANNEL_2);
    // DAC output to idle state
-   HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
+//   HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
 }
 
 // given a Barker code in the range 0-NumBarkerCodes, fill a buffer and set its length
@@ -94,9 +95,9 @@ Send_TXBuffer (void)
 void
 HAL_DACEx_ConvCpltCallbackCh2(DAC_HandleTypeDef* hdac)
 {
-   HAL_DAC_Stop_DMA(hdac, DAC_CHANNEL_2);
+//   HAL_DAC_Stop_DMA(hdac, DAC_CHANNEL_2);
    // DAC output to idle state
-   HAL_DAC_Start(hdac, DAC_CHANNEL_2);
+//   HAL_DAC_Start(hdac, DAC_CHANNEL_2);
    HAL_DAC_SetValue(hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
 
    TXBusy = false;
