@@ -25,7 +25,38 @@
          ],
          "preLaunchTask": "C/C++: gcc-12 build active file",
          "miDebuggerPath": "/usr/bin/gdb"
+      },
+      {
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/anemometer_f3.elf",
+      "name": "Ano F3",
+      "request": "launch",
+      "type": "cortex-debug",
+      "servertype": "openocd",
+      "device": "STM32F303RE",
+      "configFiles": [
+         "board/st_nucleo_f3.cfg"
+      ],
+      "preLaunchCommands": [
+         "monitor reset halt",
+         "tbreak main"
+      ],
+      "svdFile": "${workspaceFolder}/STM32F303.svd",
+      "swoConfig": {
+         "enabled": true,
+         "source": "probe",
+         "swoFrequency": 2000000,
+         "cpuFrequency": 72000000,
+         "decoders": [
+            {
+               "port": 0,
+               "label": "SWO output",
+               "type": "console"
+            }
+         ]
       }
+   },
+
    ],
    "version": "2.0.0"
 }

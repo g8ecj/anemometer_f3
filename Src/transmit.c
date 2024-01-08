@@ -9,7 +9,7 @@
 #include <stdbool.h>
 
 
-extern DAC_HandleTypeDef hdac;
+extern DAC_HandleTypeDef hdac1;
 extern TIM_HandleTypeDef htim6;
 
 #define NumBarkerCodes     7
@@ -17,7 +17,7 @@ extern TIM_HandleTypeDef htim6;
 typedef struct 
 {
    uint8_t length;
-   uint8_t codes[MaxBarkerLength];
+   int8_t codes[MaxBarkerLength];
 } BarkerLookup;
 
 // number of entries
@@ -52,9 +52,9 @@ void
 Init_Transmit (void)
 {
    HAL_TIM_Base_Start(&htim6);
-   HAL_DAC_Start(&hdac, DAC_CHANNEL_2);
+   HAL_DAC_Start(&hdac1, DAC_CHANNEL_2);
    // DAC output to idle state
-   HAL_DAC_SetValue(&hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
+   HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
 }
 
 // given a Barker code in the range 0-NumBarkerCodes, fill a buffer and set its length
@@ -71,6 +71,7 @@ Create_TXBuffer (uint8_t code)
       {
          t = (float) i / SAMPLES_PER_SECOND;
          value = MAXAMPLITUDE * sin (FREQUENCY * t * 2 * M_PI);
+         value = (value  >> 4) + 2047;
          // see if inverting this cycle
          if (barkerCodes[code].codes[cycle] == 1)
             TXbuffer[count++] = value;
@@ -87,7 +88,7 @@ void
 Send_TXBuffer (void)
 {
    TXBusy = true;
-   HAL_DAC_Start_DMA(&hdac, DAC_CHANNEL_2, (uint32_t*)TXbuffer, TXLength, DAC_ALIGN_12B_R);
+   HAL_DAC_Start_DMA(&hdac1, DAC_CHANNEL_2, (uint32_t*)TXbuffer, TXLength, DAC_ALIGN_12B_R);
 }
 
 void

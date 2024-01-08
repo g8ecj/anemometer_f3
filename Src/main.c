@@ -86,6 +86,10 @@ static void MX_TIM2_Init(void);
 static void MX_DAC1_Init(void);
 static void MX_TIM6_Init(void);
 /* USER CODE BEGIN PFP */
+void Init_Transmit (void);
+void Create_TXBuffer (uint8_t code);
+void Send_TXBuffer (void);
+
 
 /* USER CODE END PFP */
 
@@ -136,6 +140,7 @@ int main(void)
   MX_DAC1_Init();
   MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
+   Init_Transmit ();
 
   /* USER CODE END 2 */
 
@@ -143,6 +148,9 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+      Create_TXBuffer (4);
+      Send_TXBuffer ();
+      HAL_Delay (1000);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
