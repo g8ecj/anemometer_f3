@@ -6,15 +6,20 @@
 
 #include "main.h"
 #include "math.h"
+#include <stdbool.h>
 
 
+extern DAC_HandleTypeDef hdac;
+extern TIM_HandleTypeDef htim6;
+
+#define NumBarkerCodes     7
+#define MaxBarkerLength    14
 typedef struct 
 {
    uint8_t length;
-   uint8_t codes[14];
+   uint8_t codes[MaxBarkerLength];
 } BarkerLookup;
 
-#define NumBarkerCodes     7
 // number of entries
 // +1 = normal phase single cycle
 // -1 = inverse phaser (shifted 180 degrees) single cycle
@@ -38,18 +43,30 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
 
 
 
-uint8_t TXbuffer[200];
+static uint16_t TXbuffer[SAMPLES_PER_CYCLE * MaxBarkerLength];
+static uint16_t TXLength;
+static bool TXBusy;
 
+// set up DMA for generating TX waveform
+void
+Init_Transmit (void)
+{
+   HAL_TIM_Base_Start(&htim6);
+   HAL_DAC_Start(&hdac, DAC_CHANNEL_2);
+   // DAC output to idle state
+   HAL_DAC_SetValue(&hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
+}
+
+// given a Barker code in the range 0-NumBarkerCodes, fill a buffer and set its length
 void
 Create_TXBuffer (uint8_t code)
 {
-   int16_t count, i, value, cycle = 0;
+   int16_t count = 0, i, value, cycle = 0;
    float t;
 
    // output as many cycles as code requires
    while (cycle <= barkerCodes[code].length)
    {
-      count = 0;
       for (i = 0; i < SAMPLES_PER_CYCLE; i++)
       {
          t = (float) i / SAMPLES_PER_SECOND;
@@ -62,4 +79,24 @@ Create_TXBuffer (uint8_t code)
       }
       cycle++;
    }
+   TXLength = count;
+}
+
+// transmit the buffer previously filled
+void
+Send_TXBuffer (void)
+{
+   TXBusy = true;
+   HAL_DAC_Start_DMA(&hdac, DAC_CHANNEL_2, (uint32_t*)TXbuffer, TXLength, DAC_ALIGN_12B_R);
+}
+
+void
+HAL_DACEx_ConvCpltCallbackCh2(DAC_HandleTypeDef* hdac)
+{
+   HAL_DAC_Stop_DMA(hdac, DAC_CHANNEL_2);
+   // DAC output to idle state
+   HAL_DAC_Start(hdac, DAC_CHANNEL_2);
+   HAL_DAC_SetValue(hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
+
+   TXBusy = false;
 }
