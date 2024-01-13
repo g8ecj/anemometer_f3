@@ -1,6 +1,6 @@
 /*
  * Use a DAC to transmit a Barker code to the transducer
- * Coded such that a '1' is a complete 40KHz cycle and a '0' is a complete cycle but phaser shifter (i.e. inverted) by 180 deg
+ * Coded such that a '1' is a complete 40KHz cycle and a '-1' is a complete cycle but phase shifter (i.e. inverted) by 180 deg
  *
 */
 
