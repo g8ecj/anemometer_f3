@@ -60,6 +60,7 @@ void Error_Handler(void);
 #define MAIN_CLOCK 72000000
 #define DAC_SPS 1600000
 #define ADC_SPS 800000
+
 /* USER CODE BEGIN Private defines */
 
 /* USER CODE END Private defines */
