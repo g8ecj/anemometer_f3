@@ -12,8 +12,8 @@
 extern DAC_HandleTypeDef hdac1;
 extern TIM_HandleTypeDef htim6;
 
-#define NumBarkerCodes     7
-#define MaxBarkerLength    14
+#define NumBarkerCodes     10
+#define MaxBarkerLength    64
 typedef struct 
 {
    uint8_t length;
@@ -21,17 +21,28 @@ typedef struct
 } BarkerLookup;
 
 // number of entries
-// +1 = normal phase single cycle
+//  1 = normal phase single cycle
 // -1 = inverse phaser (shifted 180 degrees) single cycle
 static BarkerLookup barkerCodes[NumBarkerCodes] = 
 {
-   { 2, {+1, -1} },
-   { 3, {+1, +1, -1 } },
-   { 4, {+1, +1, -1, +1} },
-   { 5, {+1, +1, +1, -1, +1} },
-   { 7, {+1, +1, +1, -1, -1, +1, -1} },
-   { 11,{+1, +1, +1, -1, -1, -1, +1, -1, -1, +1, -1} },
-   { 13,{+1, +1, +1, +1, +1, -1, -1, +1, +1, -1, +1, -1, +1} },
+   { 2, { 1, -1} },
+   { 3, { 1,  1, -1 } },
+   { 4, { 1,  1, -1,  1} },
+   { 5, { 1,  1,  1, -1,  1} },
+   { 7, { 1,  1,  1, -1, -1,  1, -1} },
+   { 11,{ 1,  1,  1, -1, -1, -1,  1, -1, -1,  1, -1} },
+   { 13,{ 1,  1,  1,  1,  1, -1, -1,  1,  1, -1,  1, -1,  1} },
+// not a barker code request 7
+   { 25,{ 1,  1,  1,  1,  1, 
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  
+          1,  1,  1,  1,  1} },
+   // request 8
+   { 50,{ 1,  1,  1,  1,  1, 1,  1,  1,  1,  1, 
+          0,  0,  0,  0,  0, 0,  0,  0,  0,  0,  
+          0,  0,  0,  0,  0, 0,  0,  0,  0,  0,  
+          0,  0,  0,  0,  0, 0,  0,  0,  0,  0, 
+          1,  1,  1,  1,  1, 1,  1,  1,  1,  1 } },
+   { 1, {0} },
 };
 
 
@@ -61,20 +72,20 @@ Init_Transmit (void)
 void
 Create_TXBuffer (uint8_t code)
 {
-   int16_t count = 0, i, value, cycle = 0;
+   int16_t count = 0, i, cycle = 0;
+   int32_t value;
    float t;
 
    // output as many cycles as code requires
-   while (cycle <= barkerCodes[code].length)
+   while (cycle < barkerCodes[code].length)
    {
       for (i = 0; i <= SAMPLES_PER_CYCLE; i++)
       {
          t = (float) i / SAMPLES_PER_SECOND;
          value = MAXAMPLITUDE * sin (FREQUENCY * t * 2 * M_PI);
-         // scale to 12 bits; add 'zero' offset
-         value = (value  >> 4) + 2047;
          // inverts if -1; silence if 0
-         TXbuffer[count++] = value * barkerCodes[code].codes[cycle];
+         // scale to 12 bits; add 'zero' offset
+         TXbuffer[count++] = ((value * barkerCodes[code].codes[cycle])  >> 4) + 2047;
       }
       cycle++;
    }
@@ -85,8 +96,8 @@ Create_TXBuffer (uint8_t code)
 void
 Send_TXBuffer (void)
 {
-   while (TXBusy)
-      HAL_Delay (1);
+//   while (TXBusy)
+//      HAL_Delay (1);
    TXBusy = true;
    HAL_DAC_Start_DMA(&hdac1, DAC_CHANNEL_2, (uint32_t*)TXbuffer, TXLength, DAC_ALIGN_12B_R);
 }
