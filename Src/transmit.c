@@ -36,8 +36,8 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
 
 
 #define FREQUENCY                40000       // 40KHz
-#define MAXAMPLITUDE             25000       // near max u16 value
-#define SAMPLES_PER_SECOND       DAC_SPS      // 800KHz
+#define MAXAMPLITUDE             25000       // near max u16 value - avoids clipping
+#define SAMPLES_PER_SECOND       DAC_SPS     // 1600KHz
 #define SAMPLES_PER_CYCLE        SAMPLES_PER_SECOND / FREQUENCY
 
 
@@ -71,12 +71,10 @@ Create_TXBuffer (uint8_t code)
       {
          t = (float) i / SAMPLES_PER_SECOND;
          value = MAXAMPLITUDE * sin (FREQUENCY * t * 2 * M_PI);
+         // scale to 12 bits; add 'zero' offset
          value = (value  >> 4) + 2047;
-         // see if inverting this cycle
-         if (barkerCodes[code].codes[cycle] == 1)
-            TXbuffer[count++] = value;
-         else if (barkerCodes[code].codes[cycle] == -1)
-            TXbuffer[count++] = -value;
+         // inverts if -1; silence if 0
+         TXbuffer[count++] = value * barkerCodes[code].codes[cycle];
       }
       cycle++;
    }
@@ -87,6 +85,8 @@ Create_TXBuffer (uint8_t code)
 void
 Send_TXBuffer (void)
 {
+   while (TXBusy)
+      HAL_Delay (1);
    TXBusy = true;
    HAL_DAC_Start_DMA(&hdac1, DAC_CHANNEL_2, (uint32_t*)TXbuffer, TXLength, DAC_ALIGN_12B_R);
 }
