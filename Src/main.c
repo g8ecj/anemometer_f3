@@ -90,6 +90,10 @@ void Init_Transmit (void);
 void Create_TXBuffer (uint8_t code);
 void Send_TXBuffer (void);
 
+void Init_Receive (void);
+void Start_Receive (void);
+
+
 
 /* USER CODE END PFP */
 
@@ -141,6 +145,7 @@ int main(void)
   MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
    Init_Transmit ();
+   Init_Receive ();
 
   /* USER CODE END 2 */
 
@@ -150,7 +155,8 @@ int main(void)
   {
       Create_TXBuffer (3);
       Send_TXBuffer ();
-      HAL_Delay (10);
+      Start_Receive ();
+      HAL_Delay (100);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

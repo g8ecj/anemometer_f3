@@ -33,7 +33,7 @@ const ANALOGPORT ADCMap [NUMADCPORTS] =
    {&hadc4, ADC_CHANNEL_5},
 };
 
-uint8_t RXBuffer[ADC_BUFFER_LENGTH][NUMADCPORTS];
+uint16_t RXBuffer[ADC_BUFFER_LENGTH][NUMADCPORTS];
 
 
 
@@ -63,12 +63,16 @@ Start_Receive (void)
 {
    uint8_t i;
 
+   // stop trigger so we can start everyone together
+   HAL_TIM_Base_Stop (&htim2);
+
    for (i = 0; i < NUMADCPORTS; i++)
    {
       // start ADC on the correct port
       if (HAL_ADC_Start_DMA (ADCMap[i].port, (uint32_t*) RXBuffer[i], ADC_BUFFER_LENGTH) != HAL_OK)
          Error_Handler ();
    }
+   // start the trigger timer
    HAL_TIM_Base_Start (&htim2);
 
 }
@@ -78,6 +82,7 @@ void
 HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
 {
 
+   __asm("NOP");
 
 }
 
