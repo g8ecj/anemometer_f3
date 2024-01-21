@@ -37,6 +37,7 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 Src/transmit.c \
+Src/receive.c \
 Src/hacks.c \
 Src/main.c \
 Src/stm32f3xx_it.c \

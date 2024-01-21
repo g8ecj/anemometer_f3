@@ -23,6 +23,7 @@ typedef struct
 // number of entries
 //  1 = normal phase single cycle
 // -1 = inverse phaser (shifted 180 degrees) single cycle
+//  0 = silence (i.e. gap) for single cycle
 static BarkerLookup barkerCodes[NumBarkerCodes] = 
 {
    { 2, { 1, -1} },
@@ -32,11 +33,11 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
    { 7, { 1,  1,  1, -1, -1,  1, -1} },
    { 11,{ 1,  1,  1, -1, -1, -1,  1, -1, -1,  1, -1} },
    { 13,{ 1,  1,  1,  1,  1, -1, -1,  1,  1, -1,  1, -1,  1} },
-// not a barker code request 7
+// not a barker code request 7. 5T + 15T + 5T
    { 25,{ 1,  1,  1,  1,  1, 
           0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  
           1,  1,  1,  1,  1} },
-   // request 8
+   // request 8. 10T + 30T + 10T
    { 50,{ 1,  1,  1,  1,  1, 1,  1,  1,  1,  1, 
           0,  0,  0,  0,  0, 0,  0,  0,  0,  0,  
           0,  0,  0,  0,  0, 0,  0,  0,  0,  0,  
@@ -56,7 +57,6 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
 
 static uint16_t TXbuffer[SAMPLES_PER_CYCLE * MaxBarkerLength];
 static uint16_t TXLength;
-static bool TXBusy;
 
 // set up DMA for generating TX waveform
 void
@@ -72,8 +72,7 @@ Init_Transmit (void)
 void
 Create_TXBuffer (uint8_t code)
 {
-   int16_t count = 0, i, cycle = 0;
-   int32_t value;
+   int16_t count = 0, value, i, cycle = 0;
    float t;
 
    // output as many cycles as code requires
@@ -96,9 +95,6 @@ Create_TXBuffer (uint8_t code)
 void
 Send_TXBuffer (void)
 {
-//   while (TXBusy)
-//      HAL_Delay (1);
-   TXBusy = true;
    HAL_DAC_Start_DMA(&hdac1, DAC_CHANNEL_2, (uint32_t*)TXbuffer, TXLength, DAC_ALIGN_12B_R);
 }
 
@@ -107,6 +103,4 @@ HAL_DACEx_ConvCpltCallbackCh2(DAC_HandleTypeDef* hdac)
 {
    // set back to idle state
    HAL_DAC_SetValue(hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
-
-   TXBusy = false;
 }
