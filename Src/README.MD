@@ -1,0 +1,37 @@
+A few notes about timing of signals
+
+
+
+Speed of sound in air at 20C is 343 m/s
+1 kph = 0.278 m/s;     150 kph = 41.67 m/s
+
+
+                                         TX
+                                          |
+                                       /  |  \
+                                     /    |    \
+                                   /      |      \
+                                 /        |        \
+                               /          |          \
+                             /            |100mm       \
+                           /              |              \
+                         /                |                \
+                       /                  |                  \
+                     /                    |                    \
+                   /                      |                      \
+                 /                        |                        \
+               /        75mm              |         75mm             \
+            RX West                     centre                     RX East
+
+Distance TX to RX on hypotenuse is 125mm
+
+Time of Flight for 125mm   = 0.125 / 343  = 364.43 us
+Time of Flight for 75mm    = 0.075 / 343  = 218.66 us
+
+Time of flight with added 1kph wind from centre to East and centre to West
+
+0.075 / (343 + 0.278) = 218.48 us
+0.075 / (343 - 0.278) = 218.84 us
+
+Difference for East/West  = 0.354 us = 5 deg of a single cycle @ 40KHz
+
