@@ -32,6 +32,8 @@ Time of flight with added 1kph wind from centre to East and centre to West
 
 0.075 / (343 + 0.278) = 218.48 us
 0.075 / (343 - 0.278) = 218.84 us
+Difference for East/West  = 0.354 us = 0.014 (5 degrees) of a single cycle @ 40KHz
 
-Difference for East/West  = 0.354 us = 5 deg of a single cycle @ 40KHz
-
+0.075 / (343 + 41.67) = 194.97 us
+0.075 / (343 - 41.67) = 248.90 us
+Difference for East/West  = 53.92 us = 2.16 cycles @ 40KHz
