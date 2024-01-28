@@ -24,8 +24,9 @@ Speed of sound in air at 20C is 343 m/s
             RX West                     centre                     RX East
 
 Distance TX to RX on hypotenuse is 125mm
-
 Time of Flight for 125mm   = 0.125 / 343  = 364.43 us
+
+Distance offset across base
 Time of Flight for 75mm    = 0.075 / 343  = 218.66 us
 
 Time of flight with added 1 kph wind from centre to East and centre to West
