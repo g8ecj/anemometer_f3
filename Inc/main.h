@@ -57,8 +57,8 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define DAC_SPS 1000000
 #define MAIN_CLOCK 72000000
-#define DAC_SPS 1600000
 #define ADC_SPS 800000
 
 /* USER CODE BEGIN Private defines */

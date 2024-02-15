@@ -49,7 +49,7 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
 
 #define FREQUENCY                40000       // 40KHz
 #define MAXAMPLITUDE             25000       // near max u16 value - avoids clipping
-#define SAMPLES_PER_SECOND       DAC_SPS     // 1600KHz
+#define SAMPLES_PER_SECOND       DAC_SPS     // 1000KHz
 #define SAMPLES_PER_CYCLE        SAMPLES_PER_SECOND / FREQUENCY
 
 
@@ -78,7 +78,7 @@ Create_TXBuffer (uint8_t code)
    // output as many cycles as code requires
    while (cycle < barkerCodes[code].length)
    {
-      for (i = 0; i <= SAMPLES_PER_CYCLE; i++)
+      for (i = 0; i < SAMPLES_PER_CYCLE; i++)
       {
          t = (float) i / SAMPLES_PER_SECOND;
          value = MAXAMPLITUDE * sin (FREQUENCY * t * 2 * M_PI);
@@ -88,6 +88,7 @@ Create_TXBuffer (uint8_t code)
       }
       cycle++;
    }
+   TXbuffer[count] = 2047;
    TXLength = count;
 }
 
