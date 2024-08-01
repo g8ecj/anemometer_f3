@@ -38,3 +38,6 @@ Time of flight with added 150 kph wind from centre to East and centre to West
 0.075 / (343 + 41.67) = 194.97 us
 0.075 / (343 - 41.67) = 248.90 us
 Difference for East/West  = 53.92 us = 2.16 cycles @ 40KHz
+
+Sampling at 800KHz allows for 20 samples/cycle so need a total of (cycles + 2.16) * 20
+For Barker 3 thats (5 + 2.16) * 20 = 143 samples - allow 400

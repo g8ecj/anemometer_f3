@@ -100,8 +100,12 @@ Send_TXBuffer (void)
 }
 
 void
-HAL_DACEx_ConvCpltCallbackCh2(DAC_HandleTypeDef* hdac)
+HAL_DACEx_ConvCpltCallbackCh2 (DAC_HandleTypeDef* hdac)
 {
-   // set back to idle state
-   HAL_DAC_SetValue(hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
+   // clean up DMA
+   HAL_DAC_Stop_DMA (hdac, DAC_CHANNEL_2);
+   // DAC output to idle state
+   HAL_DAC_Start (hdac, DAC_CHANNEL_2);
+   HAL_DAC_SetValue (hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
 }
+
