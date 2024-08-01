@@ -7,6 +7,7 @@
 
 #include "main.h"
 #include "math.h"
+#include <stdio.h>
 #include <stdbool.h>
 
 
@@ -15,6 +16,7 @@ extern ADC_HandleTypeDef hadc1;
 extern ADC_HandleTypeDef hadc2;
 extern ADC_HandleTypeDef hadc3;
 extern ADC_HandleTypeDef hadc4;
+extern UART_HandleTypeDef huart3;
 
 typedef struct
 {
@@ -33,7 +35,10 @@ const ANALOGPORT ADCMap [NUMADCPORTS] =
    {&hadc4, ADC_CHANNEL_5},
 };
 
+const char hex[16] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
+
 uint16_t RXBuffer[ADC_BUFFER_LENGTH][NUMADCPORTS];
+bool complete = false;
 
 
 
@@ -63,6 +68,7 @@ Start_Receive (void)
 {
    uint8_t i;
 
+   complete = false;
    // stop trigger so we can start everyone together
    HAL_TIM_Base_Stop (&htim2);
 
@@ -83,6 +89,44 @@ HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
 {
 
    __asm("NOP");
+   complete = true;
 
 }
+
+
+bool
+Receive_Complete (void)
+{
+
+   return complete;
+}
+
+
+void
+print_buffers (void)
+{
+   #define printLength 500
+   uint8_t printBuffer[printLength+3];
+   uint16_t bufPtr = 0, i, j;
+   char x;
+
+   for (i = 0; i < NUMADCPORTS; i++)
+   {
+      for (j = 0; j < ADC_BUFFER_LENGTH; j++)
+      {
+         x = RXBuffer[j][i];
+         printBuffer[bufPtr++] = hex[x >> 4];
+         printBuffer[bufPtr++] = hex[x & 0x0f];
+         if (bufPtr >= printLength / 2)
+         {
+            printBuffer[bufPtr++] = '\n';
+            HAL_UART_Transmit (&huart3, printBuffer, bufPtr, 1000);
+            bufPtr = 0;
+         }
+      }
+   }
+   if (bufPtr)
+         HAL_UART_Transmit (&huart3, printBuffer, bufPtr, 1000);
+}
+
 
