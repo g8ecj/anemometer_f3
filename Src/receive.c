@@ -9,7 +9,7 @@
 #include "math.h"
 #include <stdio.h>
 #include <stdbool.h>
-
+#include <string.h>
 
 extern TIM_HandleTypeDef htim2;
 extern ADC_HandleTypeDef hadc1;
@@ -24,7 +24,7 @@ typedef struct
    uint32_t channel;
 } ANALOGPORT;
 
-#define NUMADCPORTS        4
+#define NUMADCPORTS        1
 #define ADC_BUFFER_LENGTH  4000
 
 const ANALOGPORT ADCMap [NUMADCPORTS] = 
@@ -54,7 +54,7 @@ Init_Receive (void)
       sConfig.Channel = ADCMap[i].channel;
       sConfig.Rank = 1;
       sConfig.SingleDiff = ADC_SINGLE_ENDED;
-      sConfig.SamplingTime = ADC_SAMPLETIME_7CYCLES_5;
+      sConfig.SamplingTime = ADC_SAMPLETIME_2CYCLES_5;
       sConfig.OffsetNumber = ADC_OFFSET_NONE;
       sConfig.Offset = 0;
       if (HAL_ADC_ConfigChannel (ADCMap[i].port, &sConfig) != HAL_OK)
@@ -74,6 +74,7 @@ Start_Receive (void)
 
    for (i = 0; i < NUMADCPORTS; i++)
    {
+      memset (RXBuffer[i], 0, ADC_BUFFER_LENGTH);
       // start ADC on the correct port
       if (HAL_ADC_Start_DMA (ADCMap[i].port, (uint32_t*) RXBuffer[i], ADC_BUFFER_LENGTH) != HAL_OK)
          Error_Handler ();
@@ -87,9 +88,24 @@ Start_Receive (void)
 void
 HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
 {
+   static uint8_t dmaMap = 0;
+
+   if (hadc == &hadc1)
+         dmaMap |= 1;
+   if (hadc == &hadc2)
+         dmaMap |= 2;
+   if (hadc == &hadc3)
+         dmaMap |= 4;
+   if (hadc == &hadc4)
+         dmaMap |= 8;
 
    __asm("NOP");
-   complete = true;
+   // check if all 4 ADC completed
+   if (dmaMap == (1<<NUMADCPORTS)-1)
+   {
+      dmaMap = 0;
+      complete = true;
+   }
 
 }
 
@@ -108,19 +124,20 @@ print_buffers (void)
    #define printLength 500
    #define lineLength  100
 
-   uint8_t printBuffer[lineLength];
+   uint8_t printBuffer[lineLength + 10];
    uint16_t bufPtr = 0, i, j;
-   uint8_t x;
+   uint16_t x;
 
    for (i = 0; i < NUMADCPORTS; i++)
    {
-      HAL_UART_Transmit (&huart3, (uint8_t *)"\n\n\n", 3, 1000);
+      sprintf((char *)printBuffer, "\n\nBuffer %d\n", i);
+      HAL_UART_Transmit (&huart3, printBuffer, 11, 1000);
 
       for (j = 0; j < ADC_BUFFER_LENGTH; j++)
       {
          x = RXBuffer[j][i];
-         printBuffer[bufPtr++] = hex[x >> 4];
-         printBuffer[bufPtr++] = hex[x & 0x0f];
+         sprintf((char *)printBuffer + bufPtr, "%d ", x);
+         bufPtr += 6;
          if (bufPtr >= lineLength)
          {
             printBuffer[bufPtr++] = '\n';

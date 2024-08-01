@@ -155,15 +155,18 @@ int main(void)
       bool waiting;
       waiting = true;
       Create_TXBuffer (3);
-      Send_TXBuffer ();
       Start_Receive ();
+      Send_TXBuffer ();
       while (waiting)
       {
          if (Receive_Complete ())
+         {
             print_buffers ();
+            waiting = false;
+         }
       }
 
-      HAL_Delay (1000);
+      HAL_Delay (10000);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
