@@ -106,18 +106,22 @@ void
 print_buffers (void)
 {
    #define printLength 500
-   uint8_t printBuffer[printLength+3];
+   #define lineLength  100
+
+   uint8_t printBuffer[lineLength];
    uint16_t bufPtr = 0, i, j;
-   char x;
+   uint8_t x;
 
    for (i = 0; i < NUMADCPORTS; i++)
    {
+      HAL_UART_Transmit (&huart3, (uint8_t *)"\n\n\n", 3, 1000);
+
       for (j = 0; j < ADC_BUFFER_LENGTH; j++)
       {
          x = RXBuffer[j][i];
          printBuffer[bufPtr++] = hex[x >> 4];
          printBuffer[bufPtr++] = hex[x & 0x0f];
-         if (bufPtr >= printLength / 2)
+         if (bufPtr >= lineLength)
          {
             printBuffer[bufPtr++] = '\n';
             HAL_UART_Transmit (&huart3, printBuffer, bufPtr, 1000);
