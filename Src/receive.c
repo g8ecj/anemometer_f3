@@ -24,7 +24,7 @@ typedef struct
    uint32_t channel;
 } ANALOGPORT;
 
-#define NUMADCPORTS        1
+#define NUMADCPORTS        4
 #define ADC_BUFFER_LENGTH  500
 
 const ANALOGPORT ADCMap [NUMADCPORTS] = 
@@ -46,6 +46,7 @@ bool complete = false;
 void
 Init_Receive (void)
 {
+#if 0
    ADC_ChannelConfTypeDef sConfig;
    uint8_t i;
 
@@ -54,13 +55,14 @@ Init_Receive (void)
       sConfig.Channel = ADCMap[i].channel;
       sConfig.Rank = 1;
       sConfig.SingleDiff = ADC_SINGLE_ENDED;
-      sConfig.SamplingTime = ADC_SAMPLETIME_2CYCLES_5;
+      sConfig.SamplingTime = ADC_SAMPLETIME_19CYCLES_5;
       sConfig.OffsetNumber = ADC_OFFSET_NONE;
       sConfig.Offset = 0;
       if (HAL_ADC_ConfigChannel (ADCMap[i].port, &sConfig) != HAL_OK)
          Error_Handler ();
 
    }
+#endif   
 }
 
 void
