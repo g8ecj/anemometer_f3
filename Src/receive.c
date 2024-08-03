@@ -25,7 +25,7 @@ typedef struct
 } ANALOGPORT;
 
 #define NUMADCPORTS        4
-#define ADC_BUFFER_LENGTH  200
+#define ADC_BUFFER_LENGTH  1000
 
 const ANALOGPORT ADCMap [NUMADCPORTS] = 
 {
@@ -43,7 +43,6 @@ bool complete = false;
 void
 Init_Receive (void)
 {
-#if 0
    ADC_ChannelConfTypeDef sConfig;
    uint8_t i;
 
@@ -52,14 +51,13 @@ Init_Receive (void)
       sConfig.Channel = ADCMap[i].channel;
       sConfig.Rank = 1;
       sConfig.SingleDiff = ADC_SINGLE_ENDED;
-      sConfig.SamplingTime = ADC_SAMPLETIME_19CYCLES_5;
+      sConfig.SamplingTime = ADC_SAMPLETIME_2CYCLES_5;
       sConfig.OffsetNumber = ADC_OFFSET_NONE;
       sConfig.Offset = 0;
       if (HAL_ADC_ConfigChannel (ADCMap[i].port, &sConfig) != HAL_OK)
          Error_Handler ();
 
    }
-#endif   
 }
 
 void
@@ -125,10 +123,10 @@ print_buffers (void)
    uint8_t printBuffer[lineLength + 10];
    uint16_t j;
 
-   HAL_UART_Transmit (&huart3, (uint8_t *)"\n\n\n", 3, 1000);
    for (j = 0; j < ADC_BUFFER_LENGTH; j++)
    {
-      sprintf ((char*) printBuffer, "%d %d %d %d\n", RXBuffer[0][j], RXBuffer[1][j], RXBuffer[2][j], RXBuffer[3][j]);
+      sprintf ((char*) printBuffer, "%d %d %d %d %d\n", (j + 1), RXBuffer[0][j], RXBuffer[1][j], RXBuffer[2][j], RXBuffer[3][j]);
       HAL_UART_Transmit (&huart3, printBuffer, strlen ((char*) printBuffer), 1000);
    }
+   HAL_UART_Transmit (&huart3, (uint8_t *)"0 0 0 0\n\n\n", 10, 1000);
 }
