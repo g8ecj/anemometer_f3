@@ -25,7 +25,7 @@ typedef struct
 } ANALOGPORT;
 
 #define NUMADCPORTS        4
-#define ADC_BUFFER_LENGTH  500
+#define ADC_BUFFER_LENGTH  200
 
 const ANALOGPORT ADCMap [NUMADCPORTS] = 
 {
@@ -35,12 +35,9 @@ const ANALOGPORT ADCMap [NUMADCPORTS] =
    {&hadc4, ADC_CHANNEL_5},
 };
 
-const char hex[16] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
 
-uint16_t RXBuffer[ADC_BUFFER_LENGTH][NUMADCPORTS];
+uint16_t RXBuffer[NUMADCPORTS][ADC_BUFFER_LENGTH];
 bool complete = false;
-
-
 
 
 void
@@ -74,9 +71,9 @@ Start_Receive (void)
    // stop trigger so we can start everyone together
    HAL_TIM_Base_Stop (&htim2);
 
+   memset (RXBuffer, 0, ADC_BUFFER_LENGTH * NUMADCPORTS * sizeof (uint16_t));
    for (i = 0; i < NUMADCPORTS; i++)
    {
-      memset (RXBuffer[i], 0, ADC_BUFFER_LENGTH);
       // start ADC on the correct port
       if (HAL_ADC_Start_DMA (ADCMap[i].port, (uint32_t*) RXBuffer[i], ADC_BUFFER_LENGTH) != HAL_OK)
          Error_Handler ();
@@ -128,9 +125,10 @@ print_buffers (void)
    uint8_t printBuffer[lineLength + 10];
    uint16_t j;
 
+   HAL_UART_Transmit (&huart3, (uint8_t *)"\n\n\n", 3, 1000);
    for (j = 0; j < ADC_BUFFER_LENGTH; j++)
    {
-      sprintf ((char*) printBuffer, "%d %d %d %d\n", RXBuffer[j][0], RXBuffer[j][1], RXBuffer[j][2], RXBuffer[j][3]);
+      sprintf ((char*) printBuffer, "%d %d %d %d\n", RXBuffer[0][j], RXBuffer[1][j], RXBuffer[2][j], RXBuffer[3][j]);
       HAL_UART_Transmit (&huart3, printBuffer, strlen ((char*) printBuffer), 1000);
    }
 }
