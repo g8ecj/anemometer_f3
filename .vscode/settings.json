@@ -4,6 +4,8 @@
       "main.h": "c",
       "stm32f3xx_hal.h": "c",
       "stm32f3xx_hal_conf.h": "c",
-      "stdbool.h": "c"
+      "stdbool.h": "c",
+      "string.h": "c",
+      "stdio.h": "c"
    }
 }

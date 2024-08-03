@@ -7,10 +7,13 @@
 #include "main.h"
 #include "math.h"
 #include <stdbool.h>
+#include <string.h>
+#include <stdio.h>
 
 
 extern DAC_HandleTypeDef hdac1;
 extern TIM_HandleTypeDef htim6;
+extern UART_HandleTypeDef huart3;
 
 #define NumBarkerCodes     10
 #define MaxBarkerLength    64
@@ -89,14 +92,27 @@ Create_TXBuffer (uint8_t code)
       cycle++;
    }
    TXbuffer[count] = 2047;
-   TXLength = count;
+   TXLength = count+1;
 }
 
 // transmit the buffer previously filled
 void
 Send_TXBuffer (void)
 {
+#if 0
+   #define lineLength 100
+
+   uint8_t printBuffer[lineLength + 10];
+   uint16_t j;
+
+   for (j = 0; j < TXLength; j++)
+   {
+      sprintf ((char*) printBuffer, "%d %d \n", (j + 1), TXbuffer[j]);
+      HAL_UART_Transmit (&huart3, printBuffer, strlen ((char*) printBuffer), 1000);
+   }
+#else
    HAL_DAC_Start_DMA(&hdac1, DAC_CHANNEL_2, (uint32_t*)TXbuffer, TXLength, DAC_ALIGN_12B_R);
+#endif
 }
 
 void

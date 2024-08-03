@@ -45,11 +45,3 @@ For Barker 3 thats (5 + 2.16) * 20 = 143 samples - allow 400
 Sampling at 4000KHz allows for 100 samples/cycle so need a total of (cycles + 2.16) * 100
 For Barker 3 thats (5 + 2.16) * 100 = 716 samples - allow 1000
 
-Sampling at 4400KHz allows for 55 samples/cycle so need a total of (cycles + 2.16) * 55
-For Barker 3 thats (5 + 2.16) * 55 = 394 samples - allow 1000
-
-
-800khz = 20
-1600khz = 40
-3200khz = 80
-4000khz = 100
