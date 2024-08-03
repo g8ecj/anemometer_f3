@@ -123,33 +123,14 @@ Receive_Complete (void)
 void
 print_buffers (void)
 {
-   #define printLength 500
-   #define lineLength  100
+#define lineLength 100
 
    uint8_t printBuffer[lineLength + 10];
-   uint16_t bufPtr = 0, i, j;
-   uint16_t x;
+   uint16_t j;
 
-   for (i = 0; i < NUMADCPORTS; i++)
+   for (j = 0; j < ADC_BUFFER_LENGTH; j++)
    {
-      sprintf((char *)printBuffer, "\n\nBuffer %d\n", i);
-      HAL_UART_Transmit (&huart3, printBuffer, 11, 1000);
-
-      for (j = 0; j < ADC_BUFFER_LENGTH; j++)
-      {
-         x = RXBuffer[j][i];
-         sprintf((char *)printBuffer + bufPtr, "%d ", x);
-         bufPtr += 6;
-         if (bufPtr >= lineLength)
-         {
-            printBuffer[bufPtr++] = '\n';
-            HAL_UART_Transmit (&huart3, printBuffer, bufPtr, 1000);
-            bufPtr = 0;
-         }
-      }
+      sprintf ((char*) printBuffer, "%d %d %d %d\n", RXBuffer[j][0], RXBuffer[j][1], RXBuffer[j][2], RXBuffer[j][3]);
+      HAL_UART_Transmit (&huart3, printBuffer, strlen ((char*) printBuffer), 1000);
    }
-   if (bufPtr)
-         HAL_UART_Transmit (&huart3, printBuffer, bufPtr, 1000);
 }
-
-
