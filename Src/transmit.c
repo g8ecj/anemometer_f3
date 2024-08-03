@@ -91,8 +91,10 @@ Create_TXBuffer (uint8_t code)
       }
       cycle++;
    }
-   TXbuffer[count] = 2047;
-   TXLength = count+1;
+   TXbuffer[count++] = 2047;
+   TXbuffer[count++] = 2047;
+   TXbuffer[count++] = 2047;
+   TXLength = count;
 }
 
 // transmit the buffer previously filled
@@ -118,10 +120,12 @@ Send_TXBuffer (void)
 void
 HAL_DACEx_ConvCpltCallbackCh2 (DAC_HandleTypeDef* hdac)
 {
+#if 0
    // clean up DMA
    HAL_DAC_Stop_DMA (hdac, DAC_CHANNEL_2);
    // DAC output to idle state
    HAL_DAC_Start (hdac, DAC_CHANNEL_2);
    HAL_DAC_SetValue (hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
+#endif   
 }
 
