@@ -25,7 +25,7 @@ typedef struct
 } ANALOGPORT;
 
 #define NUMADCPORTS        4
-#define ADC_BUFFER_LENGTH  1000
+#define ADC_BUFFER_LENGTH  600
 
 const ANALOGPORT ADCMap [NUMADCPORTS] = 
 {
@@ -128,5 +128,5 @@ print_buffers (void)
       sprintf ((char*) printBuffer, "%d %d %d %d %d\n", (j + 1), RXBuffer[0][j], RXBuffer[1][j], RXBuffer[2][j], RXBuffer[3][j]);
       HAL_UART_Transmit (&huart3, printBuffer, strlen ((char*) printBuffer), 1000);
    }
-   HAL_UART_Transmit (&huart3, (uint8_t *)"0 0 0 0\n\n\n", 10, 1000);
+   HAL_UART_Transmit (&huart3, (uint8_t *)"\n\n\n", 3, 1000);
 }
