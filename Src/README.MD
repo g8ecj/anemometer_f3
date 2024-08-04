@@ -37,11 +37,7 @@ Difference for East/West  = 0.354 us = 0.014 (5 degrees) of a single cycle @ 40K
 Time of flight with added 150 kph wind from centre to East and centre to West
 0.075 / (343 + 41.67) = 194.97 us
 0.075 / (343 - 41.67) = 248.90 us
-Difference for East/West  = 53.92 us = 2.16 cycles @ 40KHz
+Difference for East/West  = 53.92 us ~= 60us == 240 samples @ 4M
 
-Sampling at 800KHz allows for 20 samples/cycle so need a total of (cycles + 2.16) * 20
-For Barker 3 thats (5 + 2.16) * 20 = 143 samples - allow 400
-
-Sampling at 4000KHz allows for 100 samples/cycle so need a total of (cycles + 2.16) * 100
-For Barker 3 thats (5 + 2.16) * 100 = 716 samples - allow 1000
+For Barker 3 thats (5 * 100) + 240  = 740 samples - allow 800
 

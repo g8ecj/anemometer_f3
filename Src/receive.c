@@ -25,7 +25,7 @@ typedef struct
 } ANALOGPORT;
 
 #define NUMADCPORTS        4
-#define ADC_BUFFER_LENGTH  600
+#define ADC_BUFFER_LENGTH  800
 
 const ANALOGPORT ADCMap [NUMADCPORTS] = 
 {
