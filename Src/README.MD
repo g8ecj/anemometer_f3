@@ -39,5 +39,5 @@ Time of flight with added 150 kph wind from centre to East and centre to West
 0.075 / (343 - 41.67) = 248.90 us
 Difference for East/West  = 53.92 us ~= 60us == 240 samples @ 4M
 
-For Barker 3 thats (5 * 100) + 240  = 740 samples - allow 800
+For Barker 3 thats (5 * 100) + 240  = 740 samples - allow 800 in buffer
 
