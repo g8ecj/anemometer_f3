@@ -61,6 +61,12 @@ void Error_Handler(void);
 #define MAIN_CLOCK 72000000
 #define ADC_SPS 4000000
 #define APB1_CLOCK 36000000
+#define USB_PULLUP_Pin GPIO_PIN_10
+#define USB_PULLUP_GPIO_Port GPIOA
+#define USB_DM_Pin GPIO_PIN_11
+#define USB_DM_GPIO_Port GPIOA
+#define USB_DP_Pin GPIO_PIN_12
+#define USB_DP_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 
