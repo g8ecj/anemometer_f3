@@ -41,3 +41,12 @@ Difference for East/West  = 53.92 us ~= 60us == 240 samples @ 4M
 
 For Barker 3 thats (5 * 100) + 240  = 740 samples - allow 800 in buffer
 
+STM32F303RCT6 CPU chosen with 1 DAC and 4 seperate ADC so they can all DMA simultaneously. 
+Also has enough capture timers to do 4 phase comparisons. Uses 9 DMA channels in all.
+
+
+Transmit uses DAC to generate a sinsoidal waveform @ 40KHz by oversampling at 1MHz using DMA
+Receive uses 4 seperate ADC sampling at 4MHz, all using DMA. 
+   These inputs are used to autocorrelate against the transmit signal to determine delay
+Phase comparator uses 4 capture timers that records zero crossings at 36MHz, all using DMA
+
