@@ -46,7 +46,7 @@ Also has enough capture timers to do 4 phase comparisons. Uses 9 DMA channels in
 
 
 Transmit uses DAC to generate a sinsoidal waveform @ 40KHz by oversampling at 1MHz using DMA
-Receive uses 4 seperate ADC sampling at 4MHz, all using DMA. 
-   These inputs are used to autocorrelate against the transmit signal to determine delay
+Receive uses a single channel o each of 4 seperate ADC sampling at 4MHz, all using DMA. 
+   These inputs are used to correlate against the transmit signal to determine delay
 Phase comparator uses 4 capture timers that records zero crossings at 36MHz, all using DMA
 
