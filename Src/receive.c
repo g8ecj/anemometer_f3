@@ -176,7 +176,10 @@ Receive_Process (void)
       for (i = 0; i < len; i++)
       {
          if (correlated_result[i] > result[idx])
+         {
+            result[idx] = correlated_result[i];
             offset[idx] = i;
+         }
       }
    }
 #define lineLength 100
