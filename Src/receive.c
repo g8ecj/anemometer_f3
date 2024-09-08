@@ -11,6 +11,8 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "anemometer.h"
+
 extern TIM_HandleTypeDef htim2;
 extern ADC_HandleTypeDef hadc1;
 extern ADC_HandleTypeDef hadc2;
@@ -18,14 +20,15 @@ extern ADC_HandleTypeDef hadc3;
 extern ADC_HandleTypeDef hadc4;
 extern UART_HandleTypeDef huart3;
 
+extern uint16_t TXbuffer[MAX_TX_BUFFER];
+extern uint16_t TXLength;
+
 typedef struct
 {
    ADC_HandleTypeDef * port;
    uint32_t channel;
 } ANALOGPORT;
 
-#define NUMADCPORTS        4
-#define ADC_BUFFER_LENGTH  800
 
 const ANALOGPORT ADCMap [NUMADCPORTS] = 
 {
@@ -114,6 +117,59 @@ Receive_Complete (void)
    return complete;
 }
 
+// int16 -> float, also move data to zero_level. see if we need to scale it?
+int16_t
+preprocess (uint16_t* raw, float* out, float zero_level, uint16_t len)
+{
+   uint16_t i;
+
+   for (i = 0; i < len; i++)
+   {
+      out[i] = ((float) raw[i] - zero_level);
+   }
+   return len;
+}
+
+
+void 
+correlation(float* sig1, int len1, float* sig2, int len2, float* out)
+{
+    int len = len1 + len2;
+    for (int i = 0; i < len; i++)
+    {
+        int32_t start2 = MAX(0, (len2-i));
+        int32_t end2 = MIN(len2, (len2 - (i-len1)));
+        int32_t start1 = MAX(0, (i - len2));
+        float sum = 0;
+        for (int n = start2; n < end2; n++)
+            sum += sig1[start1++] * sig2[n];
+        out[i] = sum;
+    }
+}
+
+float zero_level[NUMADCPORTS];
+float signal_float[NUMADCPORTS][ADC_BUFFER_LENGTH];
+float correlated_result[NUMADCPORTS][ADC_BUFFER_LENGTH + MAX_TX_BUFFER];
+
+void
+Receive_Process (void)
+{
+   int16_t i, idx;
+
+   // start by getting the signal levels for all 4 sensors
+   for (idx = 0; idx < NUMADCPORTS; idx++)
+   {
+      zero_level[idx] = 0;
+      for (i = 0; i < ADC_BUFFER_LENGTH; i++)
+         zero_level[idx] += RXBuffer[idx][i];
+      zero_level[idx] /= ADC_BUFFER_LENGTH;
+      // convert to float and set centre (zero) level;
+      preprocess (RXBuffer[idx], signal_float[idx], zero_level[idx], ADC_BUFFER_LENGTH);
+      // run correlation of each direction against the transmitted signal
+      correlation (signal_float[idx], ADC_BUFFER_LENGTH, TXbuffer, TXLength, correlated_result[idx]);
+   }
+
+}
 
 void
 print_buffers (void)

@@ -11,13 +11,13 @@
 #include <string.h>
 #include <stdio.h>
 
+#include "anemometer.h"
+
 
 extern DAC_HandleTypeDef hdac1;
 extern TIM_HandleTypeDef htim6;
 extern UART_HandleTypeDef huart3;
 
-#define NumBarkerCodes     10
-#define MaxBarkerLength    64
 typedef struct 
 {
    uint8_t length;
@@ -55,12 +55,12 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
 #define MAXAMPLITUDE             25000       // near max u16 value - avoids clipping
 #define SAMPLES_PER_SECOND       DAC_SPS     // 1000KHz
 #define SAMPLES_PER_CYCLE        SAMPLES_PER_SECOND / FREQUENCY
+#define MAX_TX_BUFFER            SAMPLES_PER_CYCLE * MaxBarkerLength
 
 
 
-
-static uint16_t TXbuffer[SAMPLES_PER_CYCLE * MaxBarkerLength];
-static uint16_t TXLength;
+uint16_t TXbuffer[MAX_TX_BUFFER];
+uint16_t TXLength;
 
 // set up DMA for generating TX waveform
 void
