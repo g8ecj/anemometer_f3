@@ -130,32 +130,36 @@ preprocess (uint16_t* raw, float* out, float zero_level, uint16_t len)
    return len;
 }
 
-
-void 
-correlation(float* sig1, int len1, float* sig2, int len2, float* out)
+uint16_t
+correlation (float* sig1, int len1, float* sig2, int len2, float* out)
 {
-    int len = len1 + len2;
-    for (int i = 0; i < len; i++)
-    {
-        int32_t start2 = MAX(0, (len2-i));
-        int32_t end2 = MIN(len2, (len2 - (i-len1)));
-        int32_t start1 = MAX(0, (i - len2));
-        float sum = 0;
-        for (int n = start2; n < end2; n++)
-            sum += sig1[start1++] * sig2[n];
-        out[i] = sum;
-    }
+   int len = len1 + len2;
+   for (int i = 0; i < len; i++)
+   {
+      int32_t start2 = MAX (0, (len2 - i));
+      int32_t end2 = MIN (len2, (len2 - (i - len1)));
+      int32_t start1 = MAX (0, (i - len2));
+      float sum = 0;
+      for (int n = start2; n < end2; n++)
+         sum += sig1[start1++] * sig2[n];
+      out[i] = sum;
+   }
+   return len;
 }
 
 float zero_level[NUMADCPORTS];
 float signal_float[NUMADCPORTS][ADC_BUFFER_LENGTH];
+float tx_float[MAX_TX_BUFFER];
 float correlated_result[NUMADCPORTS][ADC_BUFFER_LENGTH + MAX_TX_BUFFER];
+float result[NUMADCPORTS];
+uint16_t offset[NUMADCPORTS];
 
 void
 Receive_Process (void)
 {
-   int16_t i, idx;
+   int16_t i, idx, len;
 
+   preprocess (TXbuffer, tx_float, 2047, MAX_TX_BUFFER);
    // start by getting the signal levels for all 4 sensors
    for (idx = 0; idx < NUMADCPORTS; idx++)
    {
@@ -166,7 +170,24 @@ Receive_Process (void)
       // convert to float and set centre (zero) level;
       preprocess (RXBuffer[idx], signal_float[idx], zero_level[idx], ADC_BUFFER_LENGTH);
       // run correlation of each direction against the transmitted signal
-      correlation (signal_float[idx], ADC_BUFFER_LENGTH, TXbuffer, TXLength, correlated_result[idx]);
+      len = correlation (signal_float[idx], ADC_BUFFER_LENGTH, tx_float, TXLength, correlated_result[idx]);
+      result[idx] = 0;
+      offset[idx] = 0;
+      for (i = 0; i < len; i++)
+      {
+         if (correlated_result[idx][i] > result[idx])
+            offset[idx] = i;
+      }
+   }
+#define lineLength 100
+
+   uint8_t printBuffer[lineLength + 10];
+   uint16_t j;
+
+   for (j = 0; j < NUMADCPORTS; j++)
+   {
+      sprintf ((char*) printBuffer, "Direction %d Max %f at %d\n", j, result[j], offset[j]);
+      HAL_UART_Transmit (&huart3, printBuffer, strlen ((char*) printBuffer), 1000);
    }
 
 }

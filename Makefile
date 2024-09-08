@@ -163,7 +163,7 @@ CFLAGS += -MMD -MP -MF"$(@:%.o=%.d)"
 # LDFLAGS
 #######################################
 # link script
-LDSCRIPT = STM32F303RETx_FLASH.ld
+LDSCRIPT = STM32F303RCTx_FLASH.ld
 
 # libraries
 LIBS = -lc -lm -lnosys 
