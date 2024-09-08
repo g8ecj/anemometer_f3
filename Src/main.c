@@ -186,7 +186,8 @@ int main(void)
       {
          if (Receive_Complete ())
          {
-            print_buffers ();
+            Receive_Process ();
+            //print_buffers ();
             waiting = false;
          }
       }
