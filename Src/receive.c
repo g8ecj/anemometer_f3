@@ -147,10 +147,10 @@ correlation (float* sig1, int len1, float* sig2, int len2, float* out)
    return len;
 }
 
-float zero_level[NUMADCPORTS];
-float signal_float[NUMADCPORTS][ADC_BUFFER_LENGTH];
+float zero_level;
+float signal_float[ADC_BUFFER_LENGTH];
 float tx_float[MAX_TX_BUFFER];
-float correlated_result[NUMADCPORTS][ADC_BUFFER_LENGTH + MAX_TX_BUFFER];
+float correlated_result[ADC_BUFFER_LENGTH + MAX_TX_BUFFER];
 float result[NUMADCPORTS];
 uint16_t offset[NUMADCPORTS];
 
@@ -163,19 +163,19 @@ Receive_Process (void)
    // start by getting the signal levels for all 4 sensors
    for (idx = 0; idx < NUMADCPORTS; idx++)
    {
-      zero_level[idx] = 0;
+      zero_level = 0;
       for (i = 0; i < ADC_BUFFER_LENGTH; i++)
-         zero_level[idx] += RXBuffer[idx][i];
-      zero_level[idx] /= ADC_BUFFER_LENGTH;
+         zero_level += RXBuffer[idx][i];
+      zero_level /= ADC_BUFFER_LENGTH;
       // convert to float and set centre (zero) level;
-      preprocess (RXBuffer[idx], signal_float[idx], zero_level[idx], ADC_BUFFER_LENGTH);
+      preprocess (RXBuffer[idx], signal_float, zero_level, ADC_BUFFER_LENGTH);
       // run correlation of each direction against the transmitted signal
-      len = correlation (signal_float[idx], ADC_BUFFER_LENGTH, tx_float, TXLength, correlated_result[idx]);
+      len = correlation (signal_float, ADC_BUFFER_LENGTH, tx_float, TXLength, correlated_result);
       result[idx] = 0;
       offset[idx] = 0;
       for (i = 0; i < len; i++)
       {
-         if (correlated_result[idx][i] > result[idx])
+         if (correlated_result[i] > result[idx])
             offset[idx] = i;
       }
    }
