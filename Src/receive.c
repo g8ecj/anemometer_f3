@@ -20,9 +20,6 @@ extern ADC_HandleTypeDef hadc3;
 extern ADC_HandleTypeDef hadc4;
 extern UART_HandleTypeDef huart3;
 
-extern uint16_t TXbuffer[MAX_TX_BUFFER];
-extern uint16_t TXLength;
-
 extern float tx_float[];
 extern uint16_t tx_float_length;
 

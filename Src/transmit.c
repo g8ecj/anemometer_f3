@@ -42,12 +42,14 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
           0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  
           1,  1,  1,  1,  1} },
          // 10T + 30Z + 10T
+#if 0
 /* 8 */   { 50,{ 1,  1,  1,  1,  1, 1,  1,  1,  1,  1, 
           0,  0,  0,  0,  0, 0,  0,  0,  0,  0,  
           0,  0,  0,  0,  0, 0,  0,  0,  0,  0,  
           0,  0,  0,  0,  0, 0,  0,  0,  0,  0, 
           1,  1,  1,  1,  1, 1,  1,  1,  1,  1 } },
 /*end*/   { 1, {0} },
+#endif
 };
 
 
@@ -56,14 +58,13 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
 #define SAMPLES_PER_SECOND       DAC_SPS     // 1000KHz
 #define SAMPLES_PER_CYCLE        SAMPLES_PER_SECOND / FREQUENCY
 #define MAX_TX_BUFFER            SAMPLES_PER_CYCLE * MaxBarkerLength
-#define RXTXratio (ADC_SPS / DAC_SPS)
 
 
 
 uint16_t TXbuffer[MAX_TX_BUFFER];
 uint16_t TXLength;
 
-float tx_float[MAX_TX_BUFFER * (ADC_SPS / DAC_SPS)];
+float tx_float[MAX_TX_BUFFER * RXTXratio];
 uint16_t tx_float_length;
 
 // set up DMA for generating TX waveform
