@@ -6,6 +6,7 @@
       "stm32f3xx_hal_conf.h": "c",
       "stdbool.h": "c",
       "string.h": "c",
-      "stdio.h": "c"
+      "stdio.h": "c",
+      "anemometer.h": "c"
    }
 }

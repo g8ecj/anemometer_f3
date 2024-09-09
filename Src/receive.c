@@ -23,6 +23,9 @@ extern UART_HandleTypeDef huart3;
 extern uint16_t TXbuffer[MAX_TX_BUFFER];
 extern uint16_t TXLength;
 
+extern float tx_float[];
+extern uint16_t tx_float_length;
+
 typedef struct
 {
    ADC_HandleTypeDef * port;
@@ -32,15 +35,20 @@ typedef struct
 
 const ANALOGPORT ADCMap [NUMADCPORTS] = 
 {
-   {&hadc1, ADC_CHANNEL_1},
-   {&hadc2, ADC_CHANNEL_5},
-   {&hadc3, ADC_CHANNEL_5},
-   {&hadc4, ADC_CHANNEL_5},
+   {&hadc1, ADC_CHANNEL_1},         // PA0 - north
+   {&hadc2, ADC_CHANNEL_5},         // PC4 - south
+   {&hadc3, ADC_CHANNEL_5},         // PB13 - east
+   {&hadc4, ADC_CHANNEL_5},         // PB15 - west
 };
 
 
 uint16_t RXBuffer[NUMADCPORTS][ADC_BUFFER_LENGTH];
 bool complete = false;
+float zero_level;
+float signal_float[ADC_BUFFER_LENGTH];
+float correlated_result[ADC_BUFFER_LENGTH + MAX_TX_BUFFER];
+float result[NUMADCPORTS];
+uint16_t offset[NUMADCPORTS];
 
 
 void
@@ -147,19 +155,15 @@ correlation (float* sig1, int len1, float* sig2, int len2, float* out)
    return len;
 }
 
-float zero_level;
-float signal_float[ADC_BUFFER_LENGTH];
-float tx_float[MAX_TX_BUFFER];
-float correlated_result[ADC_BUFFER_LENGTH + MAX_TX_BUFFER];
-float result[NUMADCPORTS];
-uint16_t offset[NUMADCPORTS];
 
 void
 Receive_Process (void)
 {
    int16_t i, idx, len;
+   uint32_t tickstart;
+   
+   tickstart = HAL_GetTick();
 
-   preprocess (TXbuffer, tx_float, 2047, MAX_TX_BUFFER);
    // start by getting the signal levels for all 4 sensors
    for (idx = 0; idx < NUMADCPORTS; idx++)
    {
@@ -170,7 +174,7 @@ Receive_Process (void)
       // convert to float and set centre (zero) level;
       preprocess (RXBuffer[idx], signal_float, zero_level, ADC_BUFFER_LENGTH);
       // run correlation of each direction against the transmitted signal
-      len = correlation (signal_float, ADC_BUFFER_LENGTH, tx_float, TXLength, correlated_result);
+      len = correlation (signal_float, ADC_BUFFER_LENGTH, tx_float, tx_float_length, correlated_result);
       result[idx] = 0;
       offset[idx] = 0;
       for (i = 0; i < len; i++)
@@ -189,9 +193,11 @@ Receive_Process (void)
 
    for (j = 0; j < NUMADCPORTS; j++)
    {
-      sprintf ((char*) printBuffer, "Direction %d Max %f at %d\n", j, result[j], offset[j]);
+      sprintf ((char*) printBuffer, "Direction %d Max %.2f at %d\n", j, result[j], offset[j]);
       HAL_UART_Transmit (&huart3, printBuffer, strlen ((char*) printBuffer), 1000);
    }
+      sprintf ((char*) printBuffer, "Time %ld\n", HAL_GetTick() - tickstart);
+      HAL_UART_Transmit (&huart3, printBuffer, strlen ((char*) printBuffer), 1000);
 
 }
 

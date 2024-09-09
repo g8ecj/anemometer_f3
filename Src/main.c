@@ -179,7 +179,7 @@ int main(void)
   {
       bool waiting;
       waiting = true;
-      Create_TXBuffer (3);
+      Create_TXBuffer (4);
       Start_Receive ();
       Send_TXBuffer ();
       while (waiting)

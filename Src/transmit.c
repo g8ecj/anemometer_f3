@@ -56,11 +56,15 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
 #define SAMPLES_PER_SECOND       DAC_SPS     // 1000KHz
 #define SAMPLES_PER_CYCLE        SAMPLES_PER_SECOND / FREQUENCY
 #define MAX_TX_BUFFER            SAMPLES_PER_CYCLE * MaxBarkerLength
+#define RXTXratio (ADC_SPS / DAC_SPS)
 
 
 
 uint16_t TXbuffer[MAX_TX_BUFFER];
 uint16_t TXLength;
+
+float tx_float[MAX_TX_BUFFER * (ADC_SPS / DAC_SPS)];
+uint16_t tx_float_length;
 
 // set up DMA for generating TX waveform
 void
@@ -96,7 +100,27 @@ Create_TXBuffer (uint8_t code)
    TXbuffer[count++] = 2047;
    TXbuffer[count++] = 2047;
    TXLength = count;
+
+   cycle = 0;
+   count = 0;
+   // output as many cycles as code requires
+   while (cycle < barkerCodes[code].length)
+   {
+      for (i = 0; i < SAMPLES_PER_CYCLE* RXTXratio; i++)
+      {
+         t = (float) i / SAMPLES_PER_SECOND;
+         value = MAXAMPLITUDE * sin (FREQUENCY * t * 2 * M_PI);
+         // inverts if -1; silence if 0
+         // scale to 12 bits; add 'zero' offset
+         tx_float[count++] = (value * barkerCodes[code].codes[cycle]);
+      }
+      cycle++;
+   }
+   tx_float_length = count;
+
+
 }
+
 
 // transmit the buffer previously filled
 void
