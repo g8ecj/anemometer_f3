@@ -25,4 +25,7 @@
 
 #define RXTXratio (ADC_SPS / DAC_SPS)
 
+extern DAC_HandleTypeDef hdac1;
+#define hdac hdac1
+
 

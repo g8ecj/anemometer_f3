@@ -14,7 +14,7 @@
 #include "anemometer.h"
 
 
-extern DAC_HandleTypeDef hdac1;
+extern DAC_HandleTypeDef hdac;
 extern TIM_HandleTypeDef htim6;
 extern UART_HandleTypeDef huart3;
 
@@ -64,17 +64,15 @@ static BarkerLookup barkerCodes[NumBarkerCodes] =
 uint16_t TXbuffer[MAX_TX_BUFFER];
 uint16_t TXLength;
 
-float tx_float[MAX_TX_BUFFER * RXTXratio];
-uint16_t tx_float_length;
 
 // set up DMA for generating TX waveform
 void
 Init_Transmit (void)
 {
    HAL_TIM_Base_Start(&htim6);
-   HAL_DAC_Start(&hdac1, DAC_CHANNEL_2);
+   HAL_DAC_Start(&hdac, DAC_CHANNEL_2);
    // DAC output to idle state
-   HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
+   HAL_DAC_SetValue(&hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
 }
 
 // given a Barker code in the range 0-NumBarkerCodes, fill a buffer and set its length
@@ -102,6 +100,7 @@ Create_TXBuffer (uint8_t code)
    TXbuffer[count++] = 2047;
    TXLength = count;
 
+#if 0
    cycle = 0;
    count = 0;
    // output as many cycles as code requires
@@ -118,7 +117,7 @@ Create_TXBuffer (uint8_t code)
       cycle++;
    }
    tx_float_length = count;
-
+#endif
 
 }
 
@@ -139,7 +138,7 @@ Send_TXBuffer (void)
       HAL_UART_Transmit (&huart3, printBuffer, strlen ((char*) printBuffer), 1000);
    }
 #else
-   HAL_DAC_Start_DMA(&hdac1, DAC_CHANNEL_2, (uint32_t*)TXbuffer, TXLength, DAC_ALIGN_12B_R);
+   HAL_DAC_Start_DMA(&hdac, DAC_CHANNEL_2, (uint32_t*)TXbuffer, TXLength, DAC_ALIGN_12B_R);
 #endif
 }
 

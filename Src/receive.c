@@ -20,8 +20,8 @@ extern ADC_HandleTypeDef hadc3;
 extern ADC_HandleTypeDef hadc4;
 extern UART_HandleTypeDef huart3;
 
-extern float tx_float[];
-extern uint16_t tx_float_length;
+extern uint16_t TXbuffer[];
+extern uint16_t TXLength;
 
 typedef struct
 {
@@ -42,11 +42,13 @@ const ANALOGPORT ADCMap [NUMADCPORTS] =
 uint16_t RXBuffer[NUMADCPORTS][ADC_BUFFER_LENGTH];
 bool complete = false;
 float zero_level;
-float signal_float[ADC_BUFFER_LENGTH];
+float rx_float[ADC_BUFFER_LENGTH];
 float correlated_result[ADC_BUFFER_LENGTH + MAX_TX_BUFFER];
 float result[NUMADCPORTS];
 uint16_t offset[NUMADCPORTS];
+uint16_t rx_average;
 
+float tx_float[MAX_TX_BUFFER];
 
 void
 Init_Receive (void)
@@ -122,6 +124,7 @@ Receive_Complete (void)
    return complete;
 }
 
+
 // int16 -> float, also move data to zero_level. see if we need to scale it?
 int16_t
 preprocess (uint16_t* raw, float* out, float zero_level, uint16_t len)
@@ -134,6 +137,7 @@ preprocess (uint16_t* raw, float* out, float zero_level, uint16_t len)
    }
    return len;
 }
+
 
 uint16_t
 correlation (float* sig1, int len1, float* sig2, int len2, float* out)
@@ -156,22 +160,33 @@ correlation (float* sig1, int len1, float* sig2, int len2, float* out)
 void
 Receive_Process (void)
 {
-   int16_t i, idx, len;
+   int16_t i, j, idx, len;
    uint32_t tickstart;
    
    tickstart = HAL_GetTick();
 
+   // only need to preprocess TX once!
+   preprocess (TXbuffer, tx_float, 2047, TXLength);
+
    // start by getting the signal levels for all 4 sensors
    for (idx = 0; idx < NUMADCPORTS; idx++)
    {
+      // find zero level for RX data and resample down to same as TX sample rate
       zero_level = 0;
-      for (i = 0; i < ADC_BUFFER_LENGTH; i++)
+      for (i = 0; i < ADC_BUFFER_LENGTH; i += RXTXratio)
+      {
+         rx_average = 0;
+         for (j = 0; j < RXTXratio; j++)
+            rx_average += RXBuffer[idx][i];
          zero_level += RXBuffer[idx][i];
+         rx_average /= RXTXratio;
+         RXBuffer[idx][i/RXTXratio] = rx_average;
+      }
       zero_level /= ADC_BUFFER_LENGTH;
       // convert to float and set centre (zero) level;
-      preprocess (RXBuffer[idx], signal_float, zero_level, ADC_BUFFER_LENGTH);
+      preprocess (RXBuffer[idx], rx_float, zero_level, ADC_BUFFER_LENGTH);
       // run correlation of each direction against the transmitted signal
-      len = correlation (signal_float, ADC_BUFFER_LENGTH, tx_float, tx_float_length, correlated_result);
+      len = correlation (rx_float, ADC_BUFFER_LENGTH/RXTXratio, tx_float, TXLength, correlated_result);
       result[idx] = 0;
       offset[idx] = 0;
       for (i = 0; i < len; i++)
@@ -186,7 +201,6 @@ Receive_Process (void)
 #define lineLength 100
 
    uint8_t printBuffer[lineLength + 10];
-   uint16_t j;
 
    for (j = 0; j < NUMADCPORTS; j++)
    {
