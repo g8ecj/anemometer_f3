@@ -31,7 +31,7 @@ extern DMA_HandleTypeDef hdma_adc3;
 
 extern DMA_HandleTypeDef hdma_adc4;
 
-extern DMA_HandleTypeDef hdma_dac1_ch2;
+extern DMA_HandleTypeDef hdma_dac_ch2;
 
 extern DMA_HandleTypeDef hdma_tim1_ch1;
 
@@ -381,45 +381,45 @@ void HAL_ADC_MspDeInit(ADC_HandleTypeDef* hadc)
 void HAL_DAC_MspInit(DAC_HandleTypeDef* hdac)
 {
   GPIO_InitTypeDef GPIO_InitStruct = {0};
-  if(hdac->Instance==DAC1)
+  if(hdac->Instance==DAC)
   {
-    /* USER CODE BEGIN DAC1_MspInit 0 */
+    /* USER CODE BEGIN DAC_MspInit 0 */
 
-    /* USER CODE END DAC1_MspInit 0 */
+    /* USER CODE END DAC_MspInit 0 */
     /* Peripheral clock enable */
     __HAL_RCC_DAC1_CLK_ENABLE();
 
     __HAL_RCC_GPIOA_CLK_ENABLE();
-    /**DAC1 GPIO Configuration
-    PA5     ------> DAC1_OUT2
+    /**DAC GPIO Configuration
+    PA5     ------> DAC_OUT2
     */
     GPIO_InitStruct.Pin = AN_TX_OUT_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     HAL_GPIO_Init(AN_TX_OUT_GPIO_Port, &GPIO_InitStruct);
 
-    /* DAC1 DMA Init */
-    /* DAC1_CH2 Init */
-    hdma_dac1_ch2.Instance = DMA1_Channel4;
-    hdma_dac1_ch2.Init.Direction = DMA_MEMORY_TO_PERIPH;
-    hdma_dac1_ch2.Init.PeriphInc = DMA_PINC_DISABLE;
-    hdma_dac1_ch2.Init.MemInc = DMA_MINC_ENABLE;
-    hdma_dac1_ch2.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
-    hdma_dac1_ch2.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
-    hdma_dac1_ch2.Init.Mode = DMA_NORMAL;
-    hdma_dac1_ch2.Init.Priority = DMA_PRIORITY_LOW;
-    if (HAL_DMA_Init(&hdma_dac1_ch2) != HAL_OK)
+    /* DAC DMA Init */
+    /* DAC_CH2 Init */
+    hdma_dac_ch2.Instance = DMA1_Channel4;
+    hdma_dac_ch2.Init.Direction = DMA_MEMORY_TO_PERIPH;
+    hdma_dac_ch2.Init.PeriphInc = DMA_PINC_DISABLE;
+    hdma_dac_ch2.Init.MemInc = DMA_MINC_ENABLE;
+    hdma_dac_ch2.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+    hdma_dac_ch2.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+    hdma_dac_ch2.Init.Mode = DMA_NORMAL;
+    hdma_dac_ch2.Init.Priority = DMA_PRIORITY_LOW;
+    if (HAL_DMA_Init(&hdma_dac_ch2) != HAL_OK)
     {
       Error_Handler();
     }
 
     __HAL_DMA_REMAP_CHANNEL_ENABLE(HAL_REMAPDMA_TIM7_DAC1_CH2_DMA1_CH4);
 
-    __HAL_LINKDMA(hdac,DMA_Handle2,hdma_dac1_ch2);
+    __HAL_LINKDMA(hdac,DMA_Handle2,hdma_dac_ch2);
 
-    /* USER CODE BEGIN DAC1_MspInit 1 */
+    /* USER CODE BEGIN DAC_MspInit 1 */
 
-    /* USER CODE END DAC1_MspInit 1 */
+    /* USER CODE END DAC_MspInit 1 */
 
   }
 
@@ -433,24 +433,24 @@ void HAL_DAC_MspInit(DAC_HandleTypeDef* hdac)
   */
 void HAL_DAC_MspDeInit(DAC_HandleTypeDef* hdac)
 {
-  if(hdac->Instance==DAC1)
+  if(hdac->Instance==DAC)
   {
-    /* USER CODE BEGIN DAC1_MspDeInit 0 */
+    /* USER CODE BEGIN DAC_MspDeInit 0 */
 
-    /* USER CODE END DAC1_MspDeInit 0 */
+    /* USER CODE END DAC_MspDeInit 0 */
     /* Peripheral clock disable */
     __HAL_RCC_DAC1_CLK_DISABLE();
 
-    /**DAC1 GPIO Configuration
-    PA5     ------> DAC1_OUT2
+    /**DAC GPIO Configuration
+    PA5     ------> DAC_OUT2
     */
     HAL_GPIO_DeInit(AN_TX_OUT_GPIO_Port, AN_TX_OUT_Pin);
 
-    /* DAC1 DMA DeInit */
+    /* DAC DMA DeInit */
     HAL_DMA_DeInit(hdac->DMA_Handle2);
-    /* USER CODE BEGIN DAC1_MspDeInit 1 */
+    /* USER CODE BEGIN DAC_MspDeInit 1 */
 
-    /* USER CODE END DAC1_MspDeInit 1 */
+    /* USER CODE END DAC_MspDeInit 1 */
   }
 
 }
@@ -488,37 +488,29 @@ void HAL_I2C_MspInit(I2C_HandleTypeDef* hi2c)
 
     /* USER CODE END I2C1_MspInit 1 */
   }
-  else if(hi2c->Instance==I2C3)
+  else if(hi2c->Instance==I2C2)
   {
-    /* USER CODE BEGIN I2C3_MspInit 0 */
+    /* USER CODE BEGIN I2C2_MspInit 0 */
 
-    /* USER CODE END I2C3_MspInit 0 */
+    /* USER CODE END I2C2_MspInit 0 */
 
-    __HAL_RCC_GPIOC_CLK_ENABLE();
     __HAL_RCC_GPIOA_CLK_ENABLE();
-    /**I2C3 GPIO Configuration
-    PC9     ------> I2C3_SDA
-    PA8     ------> I2C3_SCL
+    /**I2C2 GPIO Configuration
+    PA9     ------> I2C2_SCL
+    PA10     ------> I2C2_SDA
     */
-    GPIO_InitStruct.Pin = EAST_WEST_SDA_Pin;
+    GPIO_InitStruct.Pin = EAST_WEST_SCL_Pin|EAST_WEST_SDA_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-    GPIO_InitStruct.Alternate = GPIO_AF3_I2C3;
-    HAL_GPIO_Init(EAST_WEST_SDA_GPIO_Port, &GPIO_InitStruct);
-
-    GPIO_InitStruct.Pin = EAST_WEST_SCL_Pin;
-    GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-    GPIO_InitStruct.Alternate = GPIO_AF3_I2C3;
-    HAL_GPIO_Init(EAST_WEST_SCL_GPIO_Port, &GPIO_InitStruct);
+    GPIO_InitStruct.Alternate = GPIO_AF4_I2C2;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
     /* Peripheral clock enable */
-    __HAL_RCC_I2C3_CLK_ENABLE();
-    /* USER CODE BEGIN I2C3_MspInit 1 */
+    __HAL_RCC_I2C2_CLK_ENABLE();
+    /* USER CODE BEGIN I2C2_MspInit 1 */
 
-    /* USER CODE END I2C3_MspInit 1 */
+    /* USER CODE END I2C2_MspInit 1 */
   }
 
 }
@@ -551,25 +543,25 @@ void HAL_I2C_MspDeInit(I2C_HandleTypeDef* hi2c)
 
     /* USER CODE END I2C1_MspDeInit 1 */
   }
-  else if(hi2c->Instance==I2C3)
+  else if(hi2c->Instance==I2C2)
   {
-    /* USER CODE BEGIN I2C3_MspDeInit 0 */
+    /* USER CODE BEGIN I2C2_MspDeInit 0 */
 
-    /* USER CODE END I2C3_MspDeInit 0 */
+    /* USER CODE END I2C2_MspDeInit 0 */
     /* Peripheral clock disable */
-    __HAL_RCC_I2C3_CLK_DISABLE();
+    __HAL_RCC_I2C2_CLK_DISABLE();
 
-    /**I2C3 GPIO Configuration
-    PC9     ------> I2C3_SDA
-    PA8     ------> I2C3_SCL
+    /**I2C2 GPIO Configuration
+    PA9     ------> I2C2_SCL
+    PA10     ------> I2C2_SDA
     */
-    HAL_GPIO_DeInit(EAST_WEST_SDA_GPIO_Port, EAST_WEST_SDA_Pin);
-
     HAL_GPIO_DeInit(EAST_WEST_SCL_GPIO_Port, EAST_WEST_SCL_Pin);
 
-    /* USER CODE BEGIN I2C3_MspDeInit 1 */
+    HAL_GPIO_DeInit(EAST_WEST_SDA_GPIO_Port, EAST_WEST_SDA_Pin);
 
-    /* USER CODE END I2C3_MspDeInit 1 */
+    /* USER CODE BEGIN I2C2_MspDeInit 1 */
+
+    /* USER CODE END I2C2_MspDeInit 1 */
   }
 
 }
@@ -659,15 +651,15 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* htim_base)
     /* Peripheral clock enable */
     __HAL_RCC_TIM1_CLK_ENABLE();
 
-    __HAL_RCC_GPIOC_CLK_ENABLE();
+    __HAL_RCC_GPIOA_CLK_ENABLE();
     /**TIM1 GPIO Configuration
-    PC0     ------> TIM1_CH1
+    PA8     ------> TIM1_CH1
     */
     GPIO_InitStruct.Pin = PHASE_NORTH_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-    GPIO_InitStruct.Alternate = GPIO_AF2_TIM1;
+    GPIO_InitStruct.Alternate = GPIO_AF6_TIM1;
     HAL_GPIO_Init(PHASE_NORTH_GPIO_Port, &GPIO_InitStruct);
 
     /* TIM1 DMA Init */
@@ -874,7 +866,7 @@ void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* htim_base)
     __HAL_RCC_TIM1_CLK_DISABLE();
 
     /**TIM1 GPIO Configuration
-    PC0     ------> TIM1_CH1
+    PA8     ------> TIM1_CH1
     */
     HAL_GPIO_DeInit(PHASE_NORTH_GPIO_Port, PHASE_NORTH_Pin);
 

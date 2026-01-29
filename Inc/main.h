@@ -61,8 +61,6 @@ void Error_Handler(void);
 #define MAIN_CLOCK 72000000
 #define ADC_SPS 4000000
 #define APB1_CLOCK 36000000
-#define PHASE_NORTH_Pin GPIO_PIN_0
-#define PHASE_NORTH_GPIO_Port GPIOC
 #define AN_NORTH_Pin GPIO_PIN_0
 #define AN_NORTH_GPIO_Port GPIOA
 #define PHASE_SOUTH_Pin GPIO_PIN_2
@@ -79,10 +77,12 @@ void Error_Handler(void);
 #define AN_WEST_GPIO_Port GPIOB
 #define PHASE_WEST_Pin GPIO_PIN_6
 #define PHASE_WEST_GPIO_Port GPIOC
-#define EAST_WEST_SDA_Pin GPIO_PIN_9
-#define EAST_WEST_SDA_GPIO_Port GPIOC
-#define EAST_WEST_SCL_Pin GPIO_PIN_8
+#define PHASE_NORTH_Pin GPIO_PIN_8
+#define PHASE_NORTH_GPIO_Port GPIOA
+#define EAST_WEST_SCL_Pin GPIO_PIN_9
 #define EAST_WEST_SCL_GPIO_Port GPIOA
+#define EAST_WEST_SDA_Pin GPIO_PIN_10
+#define EAST_WEST_SDA_GPIO_Port GPIOA
 #define USB_DM_Pin GPIO_PIN_11
 #define USB_DM_GPIO_Port GPIOA
 #define USB_DP_Pin GPIO_PIN_12
