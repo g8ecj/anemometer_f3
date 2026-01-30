@@ -87,6 +87,10 @@ void Error_Handler(void);
 #define USB_DM_GPIO_Port GPIOA
 #define USB_DP_Pin GPIO_PIN_12
 #define USB_DP_GPIO_Port GPIOA
+#define JTMS_SWDIO_Pin GPIO_PIN_13
+#define JTMS_SWDIO_GPIO_Port GPIOA
+#define JTCK_SWCLK_Pin GPIO_PIN_14
+#define JTCK_SWCLK_GPIO_Port GPIOA
 #define LORA_SS_Pin GPIO_PIN_15
 #define LORA_SS_GPIO_Port GPIOA
 #define LORA_SCK_Pin GPIO_PIN_10
@@ -98,6 +102,8 @@ void Error_Handler(void);
 #define LORA_IRQ_Pin GPIO_PIN_2
 #define LORA_IRQ_GPIO_Port GPIOD
 #define LORA_IRQ_EXTI_IRQn EXTI2_TSC_IRQn
+#define JTDO_TRACESWO_Pin GPIO_PIN_3
+#define JTDO_TRACESWO_GPIO_Port GPIOB
 #define NORTH_SOUTH_SCL_Pin GPIO_PIN_6
 #define NORTH_SOUTH_SCL_GPIO_Port GPIOB
 #define NORTH_SOUTH_SDA_Pin GPIO_PIN_7

@@ -2,6 +2,8 @@
 #include "main.h"
 #include "stdbool.h"
 
+#include "utils.h"
+
 #include "usbd_cdc_if.h"
 
 #include "math.h"
@@ -13,6 +15,7 @@
 
 
 #define MASH(w, x, y, z)  ((uint32_t) (w << 24) | (uint32_t) (x << 16) | (uint32_t) (y << 8) | (z))
+#define RX_BUFFER_LENGTH 50
 
 
 uint8_t ReceiverBuffer[RX_BUFFER_LENGTH];
@@ -72,7 +75,14 @@ check_value (int16_t * var, int16_t value, int16_t lower, int16_t upper)
 
 }
 
+void
+Init_Console (void)
+{
+   WritePtr = 0;
+   CNDTR = RX_BUFFER_LENGTH;
+   last_CNDTR = RX_BUFFER_LENGTH;
 
+}
 
 // interpret a command from the serial interface
 // implements get/set time in form hh:mm:ss
@@ -301,6 +311,70 @@ PushRxData (uint8_t *Buf, uint32_t *Len)
          WritePtr = 0;
       }
    }
+}
+
+
+int16_t
+ReadReceiveBuffer(void)
+{
+	uint8_t ret = 0;
+
+   if (CNDTR == last_CNDTR)
+      return -1;
+
+   ret = ReceiverBuffer[RX_BUFFER_LENGTH - last_CNDTR];
+   if (--last_CNDTR == 0)
+      last_CNDTR = RX_BUFFER_LENGTH;
+
+	return ret;
 
 }
+
+
+
+// get a string from the user with backspace 
+void
+get_input (void)
+{
+   int16_t c;
+   static uint8_t bcnt = 0;
+#define CBSIZE 20
+   static char cbuff[CBSIZE];   /* console I/O buffer       */
+
+   while ((c = ReadReceiveBuffer ()) != EOF)
+   {
+      c &= 0x7f;
+      switch ((char) c)
+      {
+      case 0x03:               // ctl-c
+         bcnt = 0;
+      case '\r':
+// process what is in the buffer
+         cbuff[bcnt] = '\0';    // don't include terminator in count
+         printf ("\r\n");
+         process_command (cbuff, bcnt);
+         bcnt = 0;
+         break;
+      case 0x08:               // backspace
+      case 0x7f:               // rubout
+         if (bcnt > 0)
+         {
+            printf ("%c%c%c", 8, 32, 8);
+            fflush (NULL);
+            bcnt--;
+         }
+         break;
+      default:
+         if ((c >= ' ') && (bcnt < CBSIZE))
+         {
+            cbuff[bcnt++] = c;
+            printf ("%c", c); // echo...
+            fflush (NULL);
+         }
+         break;
+      }
+
+   }
+}
+
 

@@ -2,7 +2,10 @@
 #include "stdbool.h"
 
 void app_init (void);
-void app_run (void);
+void app_main (void);
+void Init_Console (void);
+void get_input (void);
+
 
 void Init_Transmit (void);
 void Create_TXBuffer (uint8_t code);
