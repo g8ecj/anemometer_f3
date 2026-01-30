@@ -22,48 +22,8 @@ extern RTC_HandleTypeDef hrtc;
 uint32_t HAL_ReadRTCSeconds(RTC_HandleTypeDef *hrtc);
 HAL_StatusTypeDef HAL_WriteRTCSeconds(RTC_HandleTypeDef *hrtc, uint32_t TimeCounter);
 
-uint32_t
-DWT_micros(void)
-{
-   return DWT->CYCCNT / (HAL_RCC_GetHCLKFreq () / 1000000);
-}
 
 
-/**
- * @brief  Initializes DWT_Clock_Cycle_Count for DWT_Delay_us function
- * @return Error DWT counter
- *         1: clock cycle counter not started
- *         0: clock cycle counter works
- */
-uint32_t
-DWT_Delay_Init (void)
-{
-   /* Disable TRC */
-   CoreDebug->DEMCR &= ~CoreDebug_DEMCR_TRCENA_Msk;   // ~0x01000000;
-   /* Enable TRC */
-   CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;   // 0x01000000;
-
-#if NGP_F7
-   DWT->LAR = 0xC5ACCE55;           // unlock
-#endif
-
-   /* Disable clock cycle counter */
-   DWT->CTRL &= ~DWT_CTRL_CYCCNTENA_Msk;   //~0x00000001;
-   /* Enable  clock cycle counter */
-   DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;   //0x00000001;
-
-   /* Reset the clock cycle counter value */
-   DWT->CYCCNT = 0;
-   // wait a short while
-   volatile uint32_t i;
-   for (i = 0; i < 100000; i++);
-
-   /* Check if clock cycle counter has started */
-   if (DWT->CYCCNT)
-      return 0; /*clock cycle counter started*/
-   else
-      return 1; /*clock cycle counter not started*/
-}
 
 
 // enable float implementation of printf
@@ -182,150 +142,6 @@ Hex2String (char * string, char * hexbuffer, uint16_t length)
 
 
 
-
-// Lookup table holding the length of each month for a non-leap year
-const uint8_t dm[12] = 
-{
-   31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
-};
-
-
-// calculate time in seconds since midnight, 1st Jan 2000 from date & time
-uint32_t
-calendar_to_epoch (RT_t * rtc)
-{
-   uint8_t i;
-   uint32_t t;
-
-   t = (rtc->year * 365);           // days in year
-   for (i = 0; i < rtc->year; i += 4)
-      t += 1;                   // leap years (includes 2000, excludes current year)
-
-   if ((rtc->month > 2) && ((rtc->year & 3) == 0))
-      t += 1;                   // add leap day for this leap year
-
-   for (i = 0; i < (rtc->month - 1); i++)
-      t += dm[i];             // days in month (not including this month!!) - non leap-year set
-
-   t += rtc->day - 1;            // don't include today!!
-   t *= 24;                      // days -> hours
-   t += rtc->hour;
-   t *= 60;
-   t += rtc->min;
-   t *= 60;
-   t += rtc->sec;
-   t += SECS_YR_2000;              // correction to base to 1970 (Unix time)
-   return t;
-}
-
-
-// Convert seconds to calendar year, day of year, day of week, hours, minutes, seconds
-void
-epoch_to_calendar (uint32_t t, RT_t* rtc)
-{
-   t -= SECS_YR_2000;
-   rtc->sec = t % 60;
-   t /= 60;
-   rtc->min = t % 60;
-   t /= 60;
-   rtc->hour = t % 24;
-   uint16_t days = t / 24;
-   rtc->dow = ((days + 4) % 7) + 1; // Day of week
-   uint8_t leap;
-   for (rtc->year = 0;; ++rtc->year)
-   {
-      leap = rtc->year % 4 == 0;
-      if (days < 365U + leap)
-         break;
-      days -= 365 + leap;
-   }
-   for (rtc->month = 1; rtc->month < 12; ++rtc->month)
-   {
-      uint8_t daysPerMonth = dm[rtc->month - 1];
-      if (leap && rtc->month == 2)
-         ++daysPerMonth;
-      if (days < daysPerMonth)
-         break;
-      days -= daysPerMonth;
-   }
-   rtc->day = days + 1;
-}
-
-
-
-HAL_StatusTypeDef
-ReadDateTime (RT_t* calendartime)
-{
-   HAL_StatusTypeDef ret = HAL_OK;
-
-#ifdef STM32F103xB
-   uint32_t epoch;
-   epoch = HAL_ReadRTCSeconds(&hrtc);
-   epoch_to_calendar (epoch, calendartime);
-#else
-   RTC_DateTypeDef sdate;
-   RTC_TimeTypeDef stime;
-   /* Get the RTC current Time */
-   ret = HAL_RTC_GetTime (&hrtc, &stime, RTC_FORMAT_BIN);
-   /* Get the RTC current Date */
-   ret |= HAL_RTC_GetDate (&hrtc, &sdate, RTC_FORMAT_BIN);
-
-   calendartime->sec = stime.Seconds;
-   calendartime->min = stime.Minutes;
-   calendartime->hour = stime.Hours;
-   calendartime->day = sdate.Date;
-   calendartime->month = sdate.Month;
-   calendartime->year = sdate.Year;
-#endif
-   return ret;
-}
-
-HAL_StatusTypeDef
-WriteDateTime (RT_t* calendartime)
-{
-   HAL_StatusTypeDef ret;
-
-#ifdef STM32F103xB
-   uint32_t epoch;
-   epoch = calendar_to_epoch (calendartime);
-   ret = HAL_WriteRTCSeconds(&hrtc, epoch);
-#else
-   RTC_DateTypeDef sdate;
-   RTC_TimeTypeDef stime;
-
-   sdate.Date = calendartime->day;
-   sdate.Month = calendartime->month;
-   sdate.Year = calendartime->year;
-   stime.Seconds = calendartime->sec;
-   stime.Minutes = calendartime->min;
-   stime.Hours = calendartime->hour;
-   stime.TimeFormat = RTC_HOURFORMAT12_AM;
-   stime.DayLightSaving = RTC_DAYLIGHTSAVING_NONE;
-   stime.StoreOperation = RTC_STOREOPERATION_RESET;
-   ret = HAL_RTC_SetDate (&hrtc, &sdate, RTC_FORMAT_BIN);
-   ret |=HAL_RTC_SetTime (&hrtc, &stime, RTC_FORMAT_BIN);
-#endif
-
-   return ret;
-}
-
-
-
-// register goes frortc->month0 to 9
-void
-save_to_rtc (uint8_t reg, uint32_t value)
-{
-   HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR1 + reg, value);
-}
-
-uint32_t
-get_from_rtc(uint8_t reg)
-{
-   return HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR1 + reg);
-}
-
-
-
 uint32_t
 bit_reverse (uint32_t n)
 {
@@ -380,6 +196,62 @@ readVcc (uint8_t channel)
 
    return value * 2;
 }
+
+/**
+ * @brief  Initializes DWT_Clock_Cycle_Count for DWT_Delay_us function
+ * @return Error DWT counter
+ *         1: clock cycle counter not started
+ *         0: clock cycle counter works
+ */
+uint32_t
+DWT_Delay_Init (void)
+{
+   /* Disable TRC */
+   CoreDebug->DEMCR &= ~CoreDebug_DEMCR_TRCENA_Msk;   // ~0x01000000;
+   /* Enable TRC */
+   CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;   // 0x01000000;
+
+#if NGP_F7
+   DWT->LAR = 0xC5ACCE55;           // unlock
+#endif
+
+   /* Disable clock cycle counter */
+   DWT->CTRL &= ~DWT_CTRL_CYCCNTENA_Msk;   //~0x00000001;
+   /* Enable  clock cycle counter */
+   DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;   //0x00000001;
+
+   /* Reset the clock cycle counter value */
+   DWT->CYCCNT = 0;
+   // wait a short while
+   volatile uint32_t i;
+   for (i = 0; i < 100000; i++);
+
+   /* Check if clock cycle counter has started */
+   if (DWT->CYCCNT)
+      return 0; /*clock cycle counter started*/
+   else
+      return 1; /*clock cycle counter not started*/
+}
+
+/**
+ * Delay routine itself.
+ * Time is in microseconds (1/1000000th of a second), not to be
+ * confused with millisecond (1/1000th).
+ *
+ * No need to check an overflow. Let it just tick :)
+ *
+ * @param uint32_t us  Number of microseconds to delay for
+ */
+void 
+DWT_Delay(uint32_t us)
+{
+    volatile uint32_t startTick = DWT->CYCCNT,
+             delayTicks = us * (SystemCoreClock/1000000);
+
+    while (DWT->CYCCNT - startTick < delayTicks);
+}
+
+
 
 /*
  * Fire up OpenOCD with something like 

@@ -58,9 +58,9 @@ void Error_Handler(void);
 
 /* Private defines -----------------------------------------------------------*/
 #define DAC_SPS 1000000
+#define APB1_TIMER_CLOCK 72000000
 #define MAIN_CLOCK 72000000
 #define ADC_SPS 4000000
-#define APB1_CLOCK 36000000
 #define AN_NORTH_Pin GPIO_PIN_0
 #define AN_NORTH_GPIO_Port GPIOA
 #define PHASE_SOUTH_Pin GPIO_PIN_2

@@ -5,6 +5,7 @@
 #include "utils.h"
 
 #include "usbd_cdc_if.h"
+#include "anemometer.h"
 
 #include "math.h"
 #include "errno.h"
@@ -17,11 +18,25 @@
 #define MASH(w, x, y, z)  ((uint32_t) (w << 24) | (uint32_t) (x << 16) | (uint32_t) (y << 8) | (z))
 #define RX_BUFFER_LENGTH 50
 
+// where in the RTC backup area I'm going to store stuff
+enum regoffsets
+{
+   regAuto,
+   regBarker,
+   regAdjustTime,
+   regId
+};
 
 uint8_t ReceiverBuffer[RX_BUFFER_LENGTH];
 uint16_t WritePtr;
 uint16_t CNDTR;
 uint16_t last_CNDTR;
+
+// values I'll want to back up
+int16_t gAuto;              /* rain in total */
+int16_t gBarker;
+int16_t gAdjustTime;
+int16_t gId;
 
 // enable float implementation of printf
 asm (".global _printf_float");
@@ -96,14 +111,13 @@ process_command (char* buf, uint8_t len)
 {
    uint32_t command = 0;
    uint8_t i, epos = 0;
-//   RT_t calendartime;
+   RT_t calendartime;
    int16_t t;
    bool res = false;
 
    if (len == 0) // display now (empty input!!)
    {
       printf ("Build: %s\n", BUILDDATE);
-//      print_weather ();
       return;
    }
 
@@ -131,7 +145,6 @@ process_command (char* buf, uint8_t len)
    // decode the command, determine param number from command
    switch (command)
    {
-#if 0
       // setting commands
       case MASH ('D', 'A', 'T', 'E'): // ssid
          // get latest date/time from real time clock
@@ -187,25 +200,23 @@ process_command (char* buf, uint8_t len)
 
                // work out new seconds and write back to chip
                WriteDateTime ( &calendartime);
-               // re-init rain arrays
-               init_rain ();
             }
          }
          printf ("Time %02d:%02d:%02d\r\n", calendartime.hour, calendartime.min, calendartime.sec);
          break;
 
-      case MASH ('H', 'E', 'I', 'G'):
+      case MASH ('A', 'U', 'T', 'O'):
 
          if (epos)
          {
             buf = get_decimal (buf, &t);
-            res |= check_value (&gHeight, t, -100, 10000);
+            res |= check_value (&gAuto, t, 0, 5000);
             if (res)
-               printf ("Invalid height\r\n");
+               printf ("Invalid Auto Speed\r\n");
             else
-               save_to_rtc (regHeight, gHeight);
+               save_to_rtc (regAuto, gAuto);
          }
-         printf ("Height %d\r\n", gHeight);
+         printf ("Auto Repeat Rate %d\r\n", gAuto);
          break;
 
       case MASH ('A', 'D', 'J', 'U'):
@@ -240,25 +251,16 @@ process_command (char* buf, uint8_t len)
          printf ("%3d\r\n", gId);
          break;
 
-      case MASH ('R', 'A', 'I', 'N'):
-         printf ("Rainfall total cleared\r\n");
-         gRainTotal = 0;
-         save_to_rtc (regRainTotal, gRainTotal);
+      case MASH ('B', 'A', 'R', 'K'):
+         if (epos)
+         {
+            buf = get_decimal (buf, &t);
+            res |= check_value (&gBarker, t, 0, NumBarkerCodes);
+            save_to_rtc (regBarker, gBarker);
+         }
+         printf ("Barker Code Transmiting %d\r\n", gBarker);
          break;
 
-      case MASH ('F', 'A', 'S', 'T'):
-         if (fastdisplay)
-         {
-            fastdisplay = false;
-            printf ("Display Slow\r\n");
-         }
-         else
-         {
-            fastdisplay = true;
-            printf ("Display Fast\r\n");
-         }
-         break;
-#endif
       case MASH ('R', 'E', 'S', 'E'):
          HAL_NVIC_SystemReset ();
          break;
@@ -286,7 +288,7 @@ process_command (char* buf, uint8_t len)
       
 
       case MASH ('H', 'E', 'L', 'P'): // help
-         printf ("Commands are: time, date, height, adjust, ident, fast, rain, reset, trace\r\n ");
+         printf ("Commands are: time, date, auto, adjust, ident, barker, reset, trace\r\n ");
          printf ("No '=' or value displays current setting\r\n");
          printf ("e.g. adjust=123\r\n");
          break;

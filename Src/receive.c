@@ -11,6 +11,7 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "usbd_cdc_if.h"
 #include "anemometer.h"
 
 extern TIM_HandleTypeDef htim2;

@@ -1,0 +1,327 @@
+//---------------------------------------------------------------------------
+// Copyright (C) 2013 Robin Gilks
+//
+//
+//  eeprommap.c   -   All the variables that are in eeprom are declared here
+//
+//  History:   1.0 - First release. 
+//
+//    This program is free software; you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation; either version 2 of the License.
+//
+//    This program is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU General Public License for more details.
+//
+//    You should have received a copy of the GNU General Public License
+//    along with this program; if not, write to the Free Software
+//    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+// include files
+
+#include "main.h"
+
+#include "rtc_backup.h"
+
+#include <stdint.h>
+#include <stdbool.h>
+#include <time.h>
+#include <stdlib.h>
+
+
+// these variables are all in one place so that if another is added, we don't 
+// loose the existing value provided new stuff is *ALWAYS* added to the end
+
+
+extern RTC_HandleTypeDef hrtc;
+
+
+volatile uint32_t SecondsSinceStart;
+
+int16_t gSECOND;
+int16_t gMINUTE;
+int16_t gHOUR;
+int16_t gDAY;
+int16_t gMONTH;
+int16_t gYEAR;
+int16_t gTimeCal;
+
+
+
+typedef struct {
+  uint8_t sec;
+  uint8_t min;
+  uint8_t hour;
+  uint8_t dow;
+  uint8_t day;
+  uint8_t month;
+  uint8_t year;
+  uint16_t doy;    // not BCD!
+}RT_t;
+
+#define SECS_YR_2000  ((time_t)(946684800UL)) // the time at the start of y2k based from 12:00:00 1-1-1970
+
+#if 0
+// here we try and map our various sized variables to an array of 32 bit registers in the RTC
+typedef union RTC_REG {
+   struct
+   {
+      int16_t eeLimits[NUMSENSORS][NUMOPENCLOSE];
+      int16_t eeStall[NUMSENSORS];
+      int16_t eeMotorRun;
+      int16_t eeAdjustTime;
+      int16_t eeBacklight;
+      int16_t eeBatCal;
+   } BACK_REG;
+   uint32_t backup_reg[20];
+} RTC_REG_t;
+#endif
+
+void save_to_rtc (uint8_t reg, uint32_t value)
+{
+}
+
+uint32_t DWT_Delay_Init (void);
+
+// Lookup table holding the length of each month for a non-leap year
+const uint8_t dm[12] = 
+{
+   31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+};
+
+extern TIM_HandleTypeDef htim2;
+
+
+void
+HAL_TIM_PeriodElapsedCallback (TIM_HandleTypeDef* htim)
+{
+   if (htim == &htim2)
+      SecondsSinceStart++;
+}
+
+
+void
+rtc_init (void)
+{
+   // check clock started OK
+   if (DWT_Delay_Init () == 0)
+      ReadDateTime ();
+   HAL_TIM_Base_Start_IT (&htim2);
+   SecondsSinceStart = 1;
+}
+
+
+void
+run_rtc (void)
+{
+// nothing to do here!!
+}
+
+
+#ifdef STM32F103xB
+// calculate time in seconds since midnight, 1st Jan 2000 from date & time
+uint32_t
+calendar_to_epoch (RT_t * rtc)
+{
+   uint8_t i;
+   uint32_t t;
+
+   t = (rtc->year * 365);           // days in year
+   for (i = 0; i < rtc->year; i += 4)
+      t += 1;                   // leap years (includes 2000, excludes current year)
+
+   if ((rtc->month > 2) && ((rtc->year & 3) == 0))
+      t += 1;                   // add leap day for this leap year
+
+   for (i = 0; i < (rtc->month - 1); i++)
+      t += dm[i];             // days in month (not including this month!!) - non leap-year set
+
+   t += rtc->day - 1;            // don't include today!!
+   t *= 24;                      // days -> hours
+   t += rtc->hour;
+   t *= 60;
+   t += rtc->min;
+   t *= 60;
+   t += rtc->sec;
+   t += SECS_YR_2000;              // correction to base to 1970 (Unix time)
+   return t;
+}
+
+
+// Convert seconds to calendar year, day of year, day of week, hours, minutes, seconds
+void
+epoch_to_calendar (uint32_t t, RT_t* rtc)
+{
+   t -= SECS_YR_2000;
+   rtc->sec = t % 60;
+   t /= 60;
+   rtc->min = t % 60;
+   t /= 60;
+   rtc->hour = t % 24;
+   uint16_t days = t / 24;
+   rtc->dow = ((days + 4) % 7) + 1; // Day of week
+   uint8_t leap;
+   for (rtc->year = 0;; ++rtc->year)
+   {
+      leap = rtc->year % 4 == 0;
+      if (days < 365U + leap)
+         break;
+      days -= 365 + leap;
+   }
+   for (rtc->month = 1; rtc->month < 12; ++rtc->month)
+   {
+      uint8_t daysPerMonth = dm[rtc->month - 1];
+      if (leap && rtc->month == 2)
+         ++daysPerMonth;
+      if (days < daysPerMonth)
+         break;
+      days -= daysPerMonth;
+   }
+   rtc->day = days + 1;
+}
+#endif
+
+
+// look at RTC backup as 20 32 bit values. We only need to save just over half that many (plus the validation key)
+// Check if Key stored in BackUp register0: If it is what we expect then OK otherwise initialise the whole RTC backup register set
+// Read the Back Up Register Data
+#if 0
+void
+save_backup_values (void)
+{
+   uint8_t i;
+   // Write Back Up Register 1 Data
+   HAL_PWR_EnableBkUpAccess ();
+   // Write real or default data from 1 (eDN_LIMIT_HI) to 10 (eMOTORRUN)
+   for (i = eDN_LIMIT_HI; i <= eMOTORRUN; i++)
+      HAL_RTCEx_BKUPWrite (&hrtc, i, (int32_t) *variables[i].value);
+   // mark as OK
+   HAL_RTCEx_BKUPWrite (&hrtc, RTC_BKP_DR0, 0xCAFEBABE);
+   HAL_PWR_DisableBkUpAccess ();
+}
+
+// load saved values, default if bad key or override
+void
+load_backup_values (bool flag)
+{
+   uint8_t i;
+   uint32_t key = HAL_RTCEx_BKUPRead (&hrtc, RTC_BKP_DR0);
+   if (flag)
+      key = 0;
+
+   // if we don't have decent set of values then load defaults
+   for (i = eDN_LIMIT_HI; i <= eMOTORRUN; i++)
+   {
+      if (key != 0xCAFEBABE)
+      {
+         HAL_PWR_EnableBkUpAccess ();
+         HAL_RTCEx_BKUPWrite (&hrtc, i, (int32_t) variables[i].defval);
+         HAL_PWR_DisableBkUpAccess ();
+      }
+      *variables[i].value = HAL_RTCEx_BKUPRead (&hrtc, i);
+   }
+   // if key not set correctly then set it after loading defaults
+   if (key != 0xCAFEBABE)
+   {
+      HAL_PWR_EnableBkUpAccess ();
+      HAL_RTCEx_BKUPWrite (&hrtc, RTC_BKP_DR0, 0xCAFEBABE);
+      HAL_PWR_DisableBkUpAccess ();
+   }
+}
+#endif
+
+/**
+  * @brief  Sets the new correction values for smooth calibration into RTC_CALR, fixed for calibration period of 32s
+  * @param  calibration value -511...+512 for calculating CALP, CALM[8..0] in ppm == about 3ppm per second per day
+  * @retval none
+  */
+void
+RTC_LSEcalibration (int16_t LSEcalibrationvalue)
+{
+   // reset old value
+   HAL_RTCEx_SetSmoothCalib (&hrtc, RTC_SMOOTHCALIB_PERIOD_32SEC, RTC_SMOOTHCALIB_PLUSPULSES_RESET, 0);
+
+   if (LSEcalibrationvalue > 0)
+   {
+      if (HAL_RTCEx_SetSmoothCalib (&hrtc, RTC_SMOOTHCALIB_PERIOD_32SEC, RTC_SMOOTHCALIB_PLUSPULSES_SET,
+                                    (uint32_t) (512 - LSEcalibrationvalue)) != HAL_OK)
+         Error_Handler ();
+   }
+   else
+   {
+      if (HAL_RTCEx_SetSmoothCalib (&hrtc, RTC_SMOOTHCALIB_PERIOD_32SEC, RTC_SMOOTHCALIB_PLUSPULSES_RESET,
+                                    (uint32_t) abs (LSEcalibrationvalue)) != HAL_OK)
+         Error_Handler ();
+   }
+}
+
+
+
+HAL_StatusTypeDef
+ReadDateTime (void)
+{
+   HAL_StatusTypeDef ret = HAL_OK;
+
+#ifdef STM32F103xB
+   uint32_t epoch;
+   epoch = HAL_ReadRTCSeconds(&hrtc);
+   epoch_to_calendar (epoch, calendartime);
+#else
+   RTC_DateTypeDef sdate;
+   RTC_TimeTypeDef stime;
+   /* Get the RTC current Time */
+   ret = HAL_RTC_GetTime (&hrtc, &stime, RTC_FORMAT_BIN);
+   /* Get the RTC current Date */
+   ret |= HAL_RTC_GetDate (&hrtc, &sdate, RTC_FORMAT_BIN);
+
+   gSECOND = stime.Seconds;
+   gMINUTE = stime.Minutes;
+   gHOUR = stime.Hours;
+   gDAY = sdate.Date;
+   gMONTH = sdate.Month;
+   gYEAR = sdate.Year;
+#endif
+   return ret;
+}
+
+HAL_StatusTypeDef
+WriteDateTime (void)
+{
+   HAL_StatusTypeDef ret = HAL_OK;
+
+#ifdef STM32F103xB
+   uint32_t epoch;
+   epoch = calendar_to_epoch (calendartime);
+   ret = HAL_WriteRTCSeconds(&hrtc, epoch);
+#else
+   RTC_DateTypeDef sdate;
+   RTC_TimeTypeDef stime;
+   HAL_PWR_EnableBkUpAccess ();
+
+   sdate.Date = gDAY;
+   sdate.Month = gMONTH;
+   sdate.Year = gYEAR;
+   sdate.WeekDay = 0;
+   stime.Seconds = gSECOND;
+   stime.Minutes = gMINUTE;
+   stime.Hours = gHOUR;
+   stime.TimeFormat = RTC_HOURFORMAT12_AM;
+   stime.DayLightSaving = RTC_DAYLIGHTSAVING_NONE;
+   stime.StoreOperation = RTC_STOREOPERATION_RESET;
+   ret |= HAL_RTC_SetDate (&hrtc, &sdate, RTC_FORMAT_BIN);
+   ret |= HAL_RTC_SetTime (&hrtc, &stime, RTC_FORMAT_BIN);
+   HAL_PWR_DisableBkUpAccess ();
+#endif
+
+   return ret;
+}
+
+
+uint32_t
+RTC_Uptime (void)
+{
+   return SecondsSinceStart;
+}
+

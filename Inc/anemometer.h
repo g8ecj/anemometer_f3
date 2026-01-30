@@ -3,10 +3,12 @@
 
 
 
-#ifndef MIN
+#if defined MIN
+#undef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif
-#ifndef MAX
+#if defined MAX
+#undef MAX
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
 
@@ -26,6 +28,8 @@
 #define RXTXratio (ADC_SPS / DAC_SPS)
 
 extern DAC_HandleTypeDef hdac;
-//#define hdac hdac1
+extern IWDG_HandleTypeDef hiwdg;
+
+extern int16_t gAuto, gBarker, gAdjustTime, gId;
 
 

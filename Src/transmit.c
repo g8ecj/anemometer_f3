@@ -73,6 +73,8 @@ Init_Transmit (void)
    HAL_DAC_Start(&hdac, DAC_CHANNEL_2);
    // DAC output to idle state
    HAL_DAC_SetValue(&hdac, DAC_CHANNEL_2, DAC_ALIGN_12B_R, 2047);
+   gAuto = 100;
+   gBarker = 3;
 }
 
 // given a Barker code in the range 0-NumBarkerCodes, fill a buffer and set its length

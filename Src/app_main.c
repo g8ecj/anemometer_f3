@@ -2,6 +2,7 @@
 #include "main.h"
 
 #include "app_main.h"
+#include "anemometer.h"
 
 
 
@@ -20,7 +21,7 @@ app_main (void)
 
    bool waiting;
    waiting = true;
-   Create_TXBuffer (4);
+   Create_TXBuffer (gBarker);
    Start_Receive ();
    Send_TXBuffer ();
    while (waiting)
@@ -32,6 +33,7 @@ app_main (void)
          waiting = false;
       }
    }
-
-   HAL_Delay (50);
+   
+   HAL_IWDG_Refresh (&hiwdg);
+   HAL_Delay (gAuto);
 }
