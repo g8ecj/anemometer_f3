@@ -1,6 +1,8 @@
 
 #include "stdbool.h"
 
+void app_init (void);
+void app_run (void);
 
 void Init_Transmit (void);
 void Create_TXBuffer (uint8_t code);

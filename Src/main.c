@@ -172,8 +172,7 @@ int main(void)
   MX_I2C2_Init();
   MX_SPI3_Init();
   /* USER CODE BEGIN 2 */
-   Init_Transmit ();
-   Init_Receive ();
+   app_init ();
 
   /* USER CODE END 2 */
 
@@ -181,23 +180,9 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-      bool waiting;
-      waiting = true;
-      Create_TXBuffer (4);
-      Start_Receive ();
-      Send_TXBuffer ();
-      while (waiting)
-      {
-         if (Receive_Complete ())
-         {
-            Receive_Process ();
-            //print_buffers ();
-            waiting = false;
-         }
-      }
-
-      HAL_Delay (500);
-    /* USER CODE END WHILE */
+   app_run ();
+   
+   /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
   }

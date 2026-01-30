@@ -69,6 +69,9 @@ Src/usb_device.c \
 Src/usbd_conf.c \
 Src/usbd_desc.c \
 Src/usbd_cdc_if.c \
+Src/console.c \
+Src/app_main.c \
+Src/utils.c \
 Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_ll_usb.c \
 Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pcd.c \
 Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_pcd_ex.c \
@@ -128,10 +131,14 @@ MCU = $(CPU) -mthumb $(FPU) $(FLOAT-ABI)
 # AS defines
 AS_DEFS = 
 
+DATE := ${shell date +%y%m%d:%H%M%S}
+
 # C defines
 C_DEFS =  \
 -DUSE_HAL_DRIVER \
--DSTM32F303xC
+-DSTM32F303xC \
+-DBUILDDATE=\"$(DATE)\" 
+
 
 
 # AS includes
