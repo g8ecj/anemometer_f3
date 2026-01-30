@@ -97,7 +97,6 @@ process_command (char* buf, uint8_t len)
 {
    uint32_t command = 0;
    uint8_t i, epos = 0;
-   RT_t calendartime;
    int16_t t;
    bool res = false;
 
@@ -138,28 +137,22 @@ process_command (char* buf, uint8_t len)
 
          if (epos)
          {
-            int16_t d, m, y;
             // parse date day:month:year
             buf = get_decimal (buf, &t);
-            res |= check_value (&d, t, 1, 31);
+            res |= check_value (&gDAY, t, 1, 31);
             buf = get_decimal (buf, &t);
-            res |= check_value (&m, t, 1, 12);
+            res |= check_value (&gMONTH, t, 1, 12);
             buf = get_decimal (buf, &t);
-            res |= check_value (&y, t, 0, 99);
+            res |= check_value (&gYEAR, t, 0, 99);
             if (res)
                printf ("Invalid date\r\n");
-
             else
             {
-               calendartime.day = d;
-               calendartime.month = m;
-               calendartime.year = y;
-
-               // work out new seconds and write back to chip
+               // write back to chip
                WriteDateTime ();
             }
          }
-         printf ("Date %02d-%02d-%02d\r\n", calendartime.day, calendartime.month, calendartime.year);
+         printf ("Date %02d-%02d-%02d\r\n", gDAY, gMONTH, gYEAR);
          break;
 
       case MASH ('T', 'I', 'M', 'E'):
@@ -168,27 +161,22 @@ process_command (char* buf, uint8_t len)
 
          if (epos)
          {
-            int16_t h, m, s;
             // parse time hours:minutes:seconds
             buf = get_decimal (buf, &t);
-            res |= check_value (&h, t, 0, 23);
+            res |= check_value (&gHOUR, t, 0, 23);
             buf = get_decimal (buf, &t);
-            res |= check_value (&m, t, 0, 59);
+            res |= check_value (&gMINUTE, t, 0, 59);
             buf = get_decimal (buf, &t);
-            res |= check_value (&s, t, 0, 59);
+            res |= check_value (&gSECOND, t, 0, 59);
             if (res)
                printf ("Invalid time\r\n");
             else
             {
-               calendartime.hour = h;
-               calendartime.min = m;
-               calendartime.sec = s;
-
-               // work out new seconds and write back to chip
+               // write back to chip
                WriteDateTime ();
             }
          }
-         printf ("Time %02d:%02d:%02d\r\n", calendartime.hour, calendartime.min, calendartime.sec);
+         printf ("Time %02d:%02d:%02d\r\n", gHOUR, gMINUTE, gSECOND);
          break;
 
       case MASH ('A', 'U', 'T', 'O'):

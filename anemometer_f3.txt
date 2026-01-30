@@ -1,6 +1,6 @@
 Configuration	anemometer_f3
 STM32CubeMX 	6.16.0
-Date	01/30/2026
+Date	01/31/2026
 MCU	STM32F303RCTx
 
 
