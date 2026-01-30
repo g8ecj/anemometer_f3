@@ -63,21 +63,43 @@ typedef struct {
 
 #define SECS_YR_2000  ((time_t)(946684800UL)) // the time at the start of y2k based from 12:00:00 1-1-1970
 
-#if 0
-// here we try and map our various sized variables to an array of 32 bit registers in the RTC
-typedef union RTC_REG {
-   struct
-   {
-      int16_t eeLimits[NUMSENSORS][NUMOPENCLOSE];
-      int16_t eeStall[NUMSENSORS];
-      int16_t eeMotorRun;
-      int16_t eeAdjustTime;
-      int16_t eeBacklight;
-      int16_t eeBatCal;
-   } BACK_REG;
-   uint32_t backup_reg[20];
-} RTC_REG_t;
-#endif
+
+typedef struct
+{
+   int16_t *value;
+   int16_t defval;
+} Vars;
+
+   
+// where in the RTC backup area I'm going to store stuff
+enum regoffsets
+{
+   regValidator,
+   regAuto,
+   regBarker,
+   regAdjustTime,
+   regId,
+   regVarNum
+};
+
+
+// values I'll want to back up
+int16_t gAuto;
+int16_t gBarker;
+int16_t gAdjustTime;
+int16_t gId;
+
+
+// map the variables by enum, reserve a position for the validator
+const Vars variables[regVarNum] = {
+   {NULL},
+   {&gAuto},
+   {&gBarker},
+   {&gAdjustTime},
+   {&gId},
+};
+
+
 
 void save_to_rtc (uint8_t reg, uint32_t value)
 {
@@ -187,7 +209,6 @@ epoch_to_calendar (uint32_t t, RT_t* rtc)
 // look at RTC backup as 20 32 bit values. We only need to save just over half that many (plus the validation key)
 // Check if Key stored in BackUp register0: If it is what we expect then OK otherwise initialise the whole RTC backup register set
 // Read the Back Up Register Data
-#if 0
 void
 save_backup_values (void)
 {
@@ -195,7 +216,7 @@ save_backup_values (void)
    // Write Back Up Register 1 Data
    HAL_PWR_EnableBkUpAccess ();
    // Write real or default data from 1 (eDN_LIMIT_HI) to 10 (eMOTORRUN)
-   for (i = eDN_LIMIT_HI; i <= eMOTORRUN; i++)
+   for (i = regAuto; i <= regId; i++)
       HAL_RTCEx_BKUPWrite (&hrtc, i, (int32_t) *variables[i].value);
    // mark as OK
    HAL_RTCEx_BKUPWrite (&hrtc, RTC_BKP_DR0, 0xCAFEBABE);
@@ -212,7 +233,7 @@ load_backup_values (bool flag)
       key = 0;
 
    // if we don't have decent set of values then load defaults
-   for (i = eDN_LIMIT_HI; i <= eMOTORRUN; i++)
+   for (i = regAuto; i <= regId; i++)
    {
       if (key != 0xCAFEBABE)
       {
@@ -230,7 +251,6 @@ load_backup_values (bool flag)
       HAL_PWR_DisableBkUpAccess ();
    }
 }
-#endif
 
 /**
   * @brief  Sets the new correction values for smooth calibration into RTC_CALR, fixed for calibration period of 32s

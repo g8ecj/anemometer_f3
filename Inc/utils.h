@@ -83,12 +83,6 @@ uint32_t bit_reverse (uint32_t n);
 void ADC_init (void);
 int16_t readVcc (uint8_t channel);
 
-HAL_StatusTypeDef ReadDateTime (RT_t* calendartime);
-HAL_StatusTypeDef WriteDateTime (RT_t* calendartime);
-void save_to_rtc (uint8_t reg, uint32_t value);
-uint32_t get_from_rtc(uint8_t reg);
-uint32_t calendar_to_epoch (RT_t * rtc);
-void epoch_to_calendar (uint32_t t, RT_t* rtc);
 
 
 

@@ -6,6 +6,7 @@
 
 #include "usbd_cdc_if.h"
 #include "anemometer.h"
+#include "rtc_backup.h"
 
 #include "math.h"
 #include "errno.h"
@@ -18,25 +19,10 @@
 #define MASH(w, x, y, z)  ((uint32_t) (w << 24) | (uint32_t) (x << 16) | (uint32_t) (y << 8) | (z))
 #define RX_BUFFER_LENGTH 50
 
-// where in the RTC backup area I'm going to store stuff
-enum regoffsets
-{
-   regAuto,
-   regBarker,
-   regAdjustTime,
-   regId
-};
-
 uint8_t ReceiverBuffer[RX_BUFFER_LENGTH];
 uint16_t WritePtr;
 uint16_t CNDTR;
 uint16_t last_CNDTR;
-
-// values I'll want to back up
-int16_t gAuto;              /* rain in total */
-int16_t gBarker;
-int16_t gAdjustTime;
-int16_t gId;
 
 // enable float implementation of printf
 asm (".global _printf_float");
@@ -148,7 +134,7 @@ process_command (char* buf, uint8_t len)
       // setting commands
       case MASH ('D', 'A', 'T', 'E'): // ssid
          // get latest date/time from real time clock
-         ReadDateTime (&calendartime);
+         ReadDateTime ();
 
          if (epos)
          {
@@ -170,7 +156,7 @@ process_command (char* buf, uint8_t len)
                calendartime.year = y;
 
                // work out new seconds and write back to chip
-               WriteDateTime ( &calendartime);
+               WriteDateTime ();
             }
          }
          printf ("Date %02d-%02d-%02d\r\n", calendartime.day, calendartime.month, calendartime.year);
@@ -178,7 +164,7 @@ process_command (char* buf, uint8_t len)
 
       case MASH ('T', 'I', 'M', 'E'):
          // get latest date/time from real time clock
-         ReadDateTime (&calendartime);
+         ReadDateTime ();
 
          if (epos)
          {
@@ -199,7 +185,7 @@ process_command (char* buf, uint8_t len)
                calendartime.sec = s;
 
                // work out new seconds and write back to chip
-               WriteDateTime ( &calendartime);
+               WriteDateTime ();
             }
          }
          printf ("Time %02d:%02d:%02d\r\n", calendartime.hour, calendartime.min, calendartime.sec);
@@ -214,7 +200,7 @@ process_command (char* buf, uint8_t len)
             if (res)
                printf ("Invalid Auto Speed\r\n");
             else
-               save_to_rtc (regAuto, gAuto);
+               save_backup_values ();
          }
          printf ("Auto Repeat Rate %d\r\n", gAuto);
          break;
@@ -236,7 +222,7 @@ process_command (char* buf, uint8_t len)
             if (res)
                printf ("Invalid time adjustment\r\n");
             else
-               save_to_rtc (regAdjustTime, gAdjustTime);
+               save_backup_values ();
          }
          printf ("Adjust %d\r\n", gAdjustTime);
          break;
@@ -246,7 +232,7 @@ process_command (char* buf, uint8_t len)
          {
             buf = get_decimal (buf, &t);
             gId = t;
-            save_to_rtc (regId, gId);
+            save_backup_values ();
          }
          printf ("%3d\r\n", gId);
          break;
@@ -256,7 +242,7 @@ process_command (char* buf, uint8_t len)
          {
             buf = get_decimal (buf, &t);
             res |= check_value (&gBarker, t, 0, NumBarkerCodes);
-            save_to_rtc (regBarker, gBarker);
+            save_backup_values ();
          }
          printf ("Barker Code Transmiting %d\r\n", gBarker);
          break;
