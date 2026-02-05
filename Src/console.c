@@ -49,9 +49,9 @@ int _write(int file, char *data, int len)
 
 // parse a string for decimal, used to get user numeric input
 static char *
-get_decimal (char *ptr, int16_t * v)
+get_decimal (char *ptr, int32_t * v)
 {
-   int16_t t = 0;
+   int32_t t = 0;
 
    while (*ptr >= '0' && *ptr <= '9')
       t = (t * 10) + (*ptr++ - '0');
@@ -65,7 +65,7 @@ get_decimal (char *ptr, int16_t * v)
 
 // check a value is within the limits supplied
 static bool
-check_value (int16_t * var, int16_t value, int16_t lower, int16_t upper)
+check_value (int32_t * var, int32_t value, int32_t lower, int32_t upper)
 {
 
    if ((value < lower) || (value > upper))
@@ -97,7 +97,7 @@ process_command (char* buf, uint8_t len)
 {
    uint32_t command = 0;
    uint8_t i, epos = 0;
-   int16_t t;
+   int32_t t;
    bool res = false;
 
    if (len == 0) // display now (empty input!!)
@@ -152,7 +152,7 @@ process_command (char* buf, uint8_t len)
                WriteDateTime ();
             }
          }
-         printf ("Date %02d-%02d-%02d\r\n", gDAY, gMONTH, gYEAR);
+         printf ("Date %02d-%02d-%02d\r\n", (uint8_t)gDAY, (uint8_t)gMONTH, (uint8_t)gYEAR);
          break;
 
       case MASH ('T', 'I', 'M', 'E'):
@@ -176,7 +176,7 @@ process_command (char* buf, uint8_t len)
                WriteDateTime ();
             }
          }
-         printf ("Time %02d:%02d:%02d\r\n", gHOUR, gMINUTE, gSECOND);
+         printf ("Time %02d:%02d:%02d\r\n", (uint8_t)gHOUR, (uint8_t)gMINUTE, (uint8_t)gSECOND);
          break;
 
       case MASH ('A', 'U', 'T', 'O'):
@@ -190,7 +190,7 @@ process_command (char* buf, uint8_t len)
             else
                save_backup_values ();
          }
-         printf ("Auto Repeat Rate %d\r\n", gAuto);
+         printf ("Auto Repeat Rate %ld\r\n", gAuto);
          break;
 
       case MASH ('A', 'D', 'J', 'U'):
@@ -212,7 +212,7 @@ process_command (char* buf, uint8_t len)
             else
                save_backup_values ();
          }
-         printf ("Adjust %d\r\n", gAdjustTime);
+         printf ("Adjust %ld\r\n", gAdjustTime);
          break;
 
       case MASH ('I', 'D', 'E', 'N'):
@@ -222,7 +222,7 @@ process_command (char* buf, uint8_t len)
             gId = t;
             save_backup_values ();
          }
-         printf ("%3d\r\n", gId);
+         printf ("%ld\r\n", gId);
          break;
 
       case MASH ('B', 'A', 'R', 'K'):
@@ -230,9 +230,39 @@ process_command (char* buf, uint8_t len)
          {
             buf = get_decimal (buf, &t);
             res |= check_value (&gBarker, t, 0, NumBarkerCodes);
-            save_backup_values ();
+            if (res)
+               printf ("Invalid Barker code\r\n");
+            else
+               save_backup_values ();
          }
-         printf ("Barker Code Transmiting %d\r\n", gBarker);
+         printf ("Barker Code Transmiting %ld\r\n", gBarker);
+         break;
+
+      case MASH ('F', 'R', 'E', 'Q'):
+         if (epos)
+         {
+            buf = get_decimal (buf, &t);
+            res |= check_value (&gFrequency, t, 20, 50);
+            gFrequency *= 1000;
+            if (res)
+               printf ("Invalid Frequency\r\n");
+            else
+               save_backup_values ();
+         }
+         printf ("Frequency %ld KHz\r\n", gFrequency / 1000);
+         break;
+
+      case MASH ('A', 'M', 'P', 'L'):
+         if (epos)
+         {
+            buf = get_decimal (buf, &t);
+            res |= check_value (&gAmplitude, t, 5000, 32000);
+            if (res)
+               printf ("Invalid amplitude\r\n");
+            else
+               save_backup_values ();
+         }
+         printf ("Amplitude %ld\r\n", gAmplitude);
          break;
 
       case MASH ('R', 'E', 'S', 'E'):
@@ -242,7 +272,7 @@ process_command (char* buf, uint8_t len)
       case MASH ('T', 'R', 'A', 'C'):
          if (epos)
          {
-            int16_t c = 0, p = 0;
+            int32_t c = 0, p = 0;
             // parse trace count and print
             buf = get_decimal (buf, &t);
             res |= check_value (&p, t, 0, 7);
@@ -260,6 +290,10 @@ process_command (char* buf, uint8_t len)
          }
          break;
       
+      case MASH ('D', 'E', 'F', 'A'):
+         printf ("setting defaults\r\n");
+         load_backup_values (true);
+         break;
 
       case MASH ('H', 'E', 'L', 'P'): // help
          printf ("Commands are: time, date, auto, adjust, ident, barker, reset, trace\r\n ");

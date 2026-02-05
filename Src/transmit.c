@@ -87,10 +87,10 @@ Create_TXBuffer (uint8_t code)
    // output as many cycles as code requires
    while (cycle < barkerCodes[code].length)
    {
-      for (i = 0; i < SAMPLES_PER_CYCLE; i++)
+      for (i = 0; i < (SAMPLES_PER_SECOND / gFrequency); i++)
       {
          t = (float) i / SAMPLES_PER_SECOND;
-         value = MAXAMPLITUDE * sin (FREQUENCY * t * 2 * M_PI);
+         value = gAmplitude * sin (gFrequency * t * 2 * M_PI);
          // inverts if -1; silence if 0
          // scale to 12 bits; add 'zero' offset
          TXbuffer[count++] = ((value * barkerCodes[code].codes[cycle])  >> 4) + 2047;

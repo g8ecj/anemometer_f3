@@ -27,13 +27,13 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-extern int16_t gSECOND;
-extern int16_t gMINUTE;
-extern int16_t gHOUR;
-extern int16_t gDAY;
-extern int16_t gMONTH;
-extern int16_t gYEAR;
-extern int16_t gTimeCal;
+extern int32_t gSECOND;
+extern int32_t gMINUTE;
+extern int32_t gHOUR;
+extern int32_t gDAY;
+extern int32_t gMONTH;
+extern int32_t gYEAR;
+extern int32_t gTimeCal;
 
 uint32_t DWT_micros(void);
 void DWT_Delay(uint32_t us);

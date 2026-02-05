@@ -40,13 +40,20 @@ extern RTC_HandleTypeDef hrtc;
 
 volatile uint32_t SecondsSinceStart;
 
-int16_t gSECOND;
-int16_t gMINUTE;
-int16_t gHOUR;
-int16_t gDAY;
-int16_t gMONTH;
-int16_t gYEAR;
-int16_t gTimeCal;
+// values I'll want to back up
+int32_t gAuto;
+int32_t gBarker;
+int32_t gAdjustTime;
+int32_t gId;
+int32_t gFrequency;
+int32_t gAmplitude;
+// no need to back these up provided I have VBat connected to a coin cell
+int32_t gSECOND;
+int32_t gMINUTE;
+int32_t gHOUR;
+int32_t gDAY;
+int32_t gMONTH;
+int32_t gYEAR;
 
 
 
@@ -66,8 +73,8 @@ typedef struct {
 
 typedef struct
 {
-   int16_t *value;
-   int16_t defval;
+   int32_t *value;
+   int32_t defval;
 } Vars;
 
    
@@ -79,31 +86,41 @@ enum regoffsets
    regBarker,
    regAdjustTime,
    regId,
+   regFrequency,
+   regAmplitude,
+   regTimeCal,
+// no need to back these up provided I have VBat connected to a coin cell
+   regYEAR,
+   regMONTH,
+   regDAY,
+   regHOUR,
+   regMINUTE,
+   regSECOND,
    regVarNum
 };
 
 
-// values I'll want to back up
-int16_t gAuto;
-int16_t gBarker;
-int16_t gAdjustTime;
-int16_t gId;
 
 
 // map the variables by enum, reserve a position for the validator
 const Vars variables[regVarNum] = {
    {NULL},
-   {&gAuto},
-   {&gBarker},
-   {&gAdjustTime},
-   {&gId},
+   {&gAuto, 50},
+   {&gBarker, 2},
+   {&gAdjustTime, 0},
+   {&gId, 1234},
+   {&gFrequency, 40000},
+   {&gAmplitude, 25000},
+   {&gYEAR, 26},
+   {&gMONTH, 1},
+   {&gDAY, 1},
+   {&gHOUR, 12},
+   {&gMINUTE, 30},
+   {&gSECOND, 0},
 };
 
 
 
-void save_to_rtc (uint8_t reg, uint32_t value)
-{
-}
 
 uint32_t DWT_Delay_Init (void);
 
@@ -233,7 +250,7 @@ load_backup_values (bool flag)
       key = 0;
 
    // if we don't have decent set of values then load defaults
-   for (i = regAuto; i <= regId; i++)
+   for (i = regAuto; i < regVarNum - 1; i++)
    {
       if (key != 0xCAFEBABE)
       {
@@ -243,12 +260,13 @@ load_backup_values (bool flag)
       }
       *variables[i].value = HAL_RTCEx_BKUPRead (&hrtc, i);
    }
-   // if key not set correctly then set it after loading defaults
+   // if key not set correctly then set it after loading defaults & set date/time
    if (key != 0xCAFEBABE)
    {
       HAL_PWR_EnableBkUpAccess ();
       HAL_RTCEx_BKUPWrite (&hrtc, RTC_BKP_DR0, 0xCAFEBABE);
       HAL_PWR_DisableBkUpAccess ();
+      WriteDateTime ();
    }
 }
 

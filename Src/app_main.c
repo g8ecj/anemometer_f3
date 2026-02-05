@@ -3,12 +3,14 @@
 
 #include "app_main.h"
 #include "anemometer.h"
+#include "rtc_backup.h"
 
 
 
 void
 app_init (void)
 {
+   load_backup_values (false);
    Init_Console ();
    Init_Transmit ();
    Init_Receive ();

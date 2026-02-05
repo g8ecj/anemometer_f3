@@ -30,6 +30,7 @@
 extern DAC_HandleTypeDef hdac;
 extern IWDG_HandleTypeDef hiwdg;
 
-extern int16_t gAuto, gBarker, gAdjustTime, gId;
+extern int32_t gAuto, gBarker, gAdjustTime, gId, gFrequency, gAmplitude;
+
 
 
