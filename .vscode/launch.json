@@ -33,6 +33,7 @@
       "request": "launch",
       "type": "cortex-debug",
       "servertype": "openocd",
+      "serverArgs": ["-c", "reset_config none separate"],
       "device": "STM32F303RE",
       "configFiles": [
          "board/st_nucleo_f3.cfg"
