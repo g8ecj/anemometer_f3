@@ -96,7 +96,7 @@ startup_stm32f303xe.s
 # binaries
 #######################################
 #GCC_PATH ?= ~/opt/xPacks/xpack-arm-none-eabi-gcc-10.3.1-2.3/bin
-GCC_PATH ?= ~/opt/xPacks/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin
+GCC_PATH ?= ~/opt/xPacks/xpack-arm-none-eabi-gcc-14.2.1-1.1/bin
 
 PREFIX = arm-none-eabi-
 # The gcc compiler bin path can be either defined in make command via GCC_PATH variable (> make GCC_PATH=xxx)
