@@ -229,13 +229,13 @@ process_command (char* buf, uint8_t len)
          if (epos)
          {
             buf = get_decimal (buf, &t);
-            res |= check_value (&gBarker, t, 0, NumBarkerCodes);
+            res |= check_value (&gBarker, t, 2, NumBarkerCodes);
             if (res)
                printf ("Invalid Barker code\r\n");
             else
                save_backup_values ();
          }
-         printf ("Barker Code Transmiting %ld\r\n", gBarker);
+         printf ("Barker Code Index %ld Length %d\r\n", gBarker, barkerCodes[gBarker].length);
          break;
 
       case MASH ('F', 'R', 'E', 'Q'):
