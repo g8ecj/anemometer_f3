@@ -38,6 +38,7 @@ BUILD_DIR = build
 C_SOURCES =  \
 Src/transmit.c \
 Src/receive.c \
+SArc/barker.c \
 Src/main.c \
 Src/stm32f3xx_it.c \
 Src/stm32f3xx_hal_msp.c \
