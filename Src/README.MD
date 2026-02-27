@@ -27,6 +27,7 @@ AGC
    CAT5171 I2C controlled Digital Potentiometer between receive gain stages to prevent saturation
 
 Phase Comparator
+   TS3011 Precision comparators
    74HC74 D type flip flops feeding into CPU input capture timers
 
 
